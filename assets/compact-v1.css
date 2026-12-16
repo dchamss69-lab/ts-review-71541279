@@ -59,3 +59,31 @@ main .shop-paths .path-grid>.path button{display:none}
 @media(max-width:760px){main .shop-paths .path-grid{grid-template-columns:1fr!important}main .shop-paths .path-grid>.path img{max-height:100px!important}}
 main .shop-paths .path-grid>.path>div{max-width:none!important;width:100%!important}
 main .shop-paths .path-grid>.path p{max-width:30ch}
+/* v0.4.1: never crop kit card photos inside WordPress */
+.tsk-im{position:relative!important}
+.tsk-im img{position:absolute!important;left:6%!important;top:6%!important;width:88%!important;height:88%!important;max-width:none!important;max-height:none!important;object-fit:contain!important}
+/* v0.4.2: one standard, smaller card for both homepage rows (photo on top, centered, never cropped) */
+main .shop-paths .path-grid,.tsk-grid{gap:14px!important}
+main .shop-paths .path-grid>.path{padding:0!important;overflow:hidden;border-radius:12px!important;justify-content:flex-start!important}
+main .shop-paths .path-grid>.path img{order:-1;display:block;width:100%!important;max-width:none!important;height:150px!important;max-height:none!important;object-fit:contain!important;object-position:center!important;padding:14px 18%!important;box-sizing:border-box;background:#fff;margin:0!important;align-self:stretch!important;border-bottom:1px solid var(--line,#dce3ec)}
+main .shop-paths .path-grid>.path>div{padding:14px 16px 16px!important;display:flex;flex-direction:column;gap:6px}
+main .shop-paths .path .eyebrow{font-size:10px!important;letter-spacing:.12em;margin:0!important}
+main .shop-paths .path h3{font-size:18px!important;margin:0!important}
+main .shop-paths .path-grid>.path p{font-size:13px!important;line-height:1.5;margin:0!important;max-width:none!important}
+main .shop-paths .path .round-arrow{border:0!important;background:none!important;width:auto!important;height:auto!important;padding:0!important;display:inline-flex!important}
+main .shop-paths .path svg{width:18px!important;height:18px!important;margin-top:4px;color:#886018}
+.tsk-im{aspect-ratio:auto!important;height:150px!important;border-bottom:1px solid var(--line,#dce3ec)}
+.tsk-im img{left:8%!important;top:8%!important;width:84%!important;height:84%!important}
+.tsk-bd h3{font-size:18px}
+@media(max-width:600px){main .shop-paths .path-grid>.path img,.tsk-im{height:140px!important}}
+/* v0.4.3 balance: same 160px photo band, text aligned top-left in every card */
+main .shop-paths .path-grid>.path>div{flex:1 1 auto!important;justify-content:flex-start!important;align-items:flex-start!important;text-align:left!important;margin:0!important;min-height:0!important;height:auto!important}
+main .shop-paths .path-grid>.path>div>*{margin-left:0!important;align-self:flex-start!important}
+main .shop-paths .path-grid>.path img{height:160px!important;padding:16px 14%!important}
+main .shop-paths .path-grid>.path.path-panels img{padding:22px 10%!important}
+.tsk-im{height:160px!important}
+.tsk-im img{left:3%!important;top:4%!important;width:94%!important;height:92%!important}
+@media(max-width:600px){main .shop-paths .path-grid>.path img,.tsk-im{height:150px!important}}
+main .shop-paths .path-grid>.path{gap:0!important}.tsk-im{height:170px!important}
+main .shop-paths .path-grid>.path>div>svg,main .shop-paths .path-grid>.path>div>.round-arrow{margin-top:auto!important;padding-top:10px!important}main .shop-paths .path-grid>.path>div>.round-arrow svg{padding:0!important;margin:0!important}
+main .shop-paths .path-grid>.path>div>svg,main .shop-paths .path-grid>.path>div>.round-arrow{padding:0!important;box-sizing:content-box!important;width:18px!important;height:18px!important;flex:0 0 18px!important}main .shop-paths .path-grid>.path>div>p:not(.eyebrow){margin-bottom:12px!important}

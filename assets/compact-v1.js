@@ -23,3 +23,4 @@
  }
  run();new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});
 })();
+;(function(){function sw(){document.querySelectorAll('.shop-paths img').forEach(function(i){if(/z480\.webp/.test(i.getAttribute('src')||'')){i.src=i.getAttribute('src').replace('z480.webp','panel-clean.webp')}})}if(document.readyState!=='loading')sw();else document.addEventListener('DOMContentLoaded',sw);new MutationObserver(sw).observe(document.documentElement,{childList:true,subtree:true})})();

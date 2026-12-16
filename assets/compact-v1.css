@@ -87,3 +87,68 @@ main .shop-paths .path-grid>.path.path-panels img{padding:22px 10%!important}
 main .shop-paths .path-grid>.path{gap:0!important}.tsk-im{height:170px!important}
 main .shop-paths .path-grid>.path>div>svg,main .shop-paths .path-grid>.path>div>.round-arrow{margin-top:auto!important;padding-top:10px!important}main .shop-paths .path-grid>.path>div>.round-arrow svg{padding:0!important;margin:0!important}
 main .shop-paths .path-grid>.path>div>svg,main .shop-paths .path-grid>.path>div>.round-arrow{padding:0!important;box-sizing:content-box!important;width:18px!important;height:18px!important;flex:0 0 18px!important}main .shop-paths .path-grid>.path>div>p:not(.eyebrow){margin-bottom:12px!important}
+/* v6 (Dec 16 feedback) */
+footer.tsf .tsf-strip{display:grid!important;grid-template-columns:1fr 1px 1fr;gap:0 32px;align-items:center;justify-content:stretch}
+.tsf-left{justify-self:end;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.tsf-seal{border-right:0!important;padding-right:0!important}
+.tsf-div{width:1px;align-self:stretch;background:#ffffff33}
+.tsf-brands{justify-self:start;text-align:left!important}
+.tsf-legal{display:flex;gap:16px;padding-left:66px;font-size:11.5px}.tsf .tsf-legal a{display:inline!important;opacity:.8;text-decoration:underline;text-underline-offset:2px}
+.tsf-bottom{justify-content:center!important;text-align:center}
+@media(max-width:760px){footer.tsf .tsf-strip{grid-template-columns:1fr;gap:12px}.tsf-left{justify-self:center;align-items:center}.tsf-legal{padding-left:0}.tsf-div{display:none}.tsf-brands{justify-self:center;text-align:center!important}}
+/* white cards like the kit row; panels photo never clipped */
+main .shop-paths .path-grid>.path{background:#fff!important;border:1px solid var(--line,#dce3ec)!important}
+main .shop-paths .path-grid>.path.path-panels img{padding:14px 6%!important;object-fit:contain!important}
+[data-theme=dark] main .shop-paths .path-grid>.path,[data-theme=dark] .tsk{background:#13233d!important;border-color:#2a3d5c!important}
+[data-theme=dark] main .shop-paths .path-grid>.path img,[data-theme=dark] .tsk-im{background:#fff!important}
+main .tsk-sec{padding-block:44px 8px}main .shop-paths{padding-block:28px 24px}
+/* DIY / Plug-in Solar 101 band: smaller picture, tighter spacing */
+main .learn-band{padding-block:40px!important}
+main .learn-band .learn-grid{gap:36px!important;align-items:center}
+main .learn-band h2{margin-bottom:10px!important}main .learn-band p{margin-bottom:14px}
+main .learn-band .ts-101-card{max-width:400px;margin-top:14px}
+main .learn-band .step{padding-block:14px!important}main .learn-band .step p{font-size:13.5px}
+/* gallery band: less blue above and below */
+main .gallery-band{padding-block:28px 20px!important}main .gallery-band .section-heading,main .gallery-band .gallery-head{margin-bottom:14px!important}
+main .gallery-band p.small,main .gallery-band .gallery-note{margin:8px 0 0!important}
+/* testimonials and news: compact cards */
+main .installs{padding-block:36px!important}main .install-grid{gap:14px!important}
+main .install-card{padding:18px 20px!important;min-height:0!important;gap:4px}main .install-card svg{width:20px;height:20px;margin-bottom:4px}
+main .install-card h3{font-size:16px!important;margin:2px 0!important}main .install-card p{font-size:13px!important;margin:2px 0 6px!important;line-height:1.45}
+main .news{padding-block:32px!important}main .news-grid{gap:14px!important}
+main .news-card{padding:14px 16px!important;min-height:0!important;gap:6px}main .news-card h3{font-size:15px!important;margin:4px 0!important;line-height:1.3}main .news-card p{font-size:13px!important;line-height:1.45;margin:0!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+/* merchandise: real photos, smaller cards */
+main .swag{padding-block:36px!important}main .swag .swag-grid{display:none!important}
+.tsm-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+.tsm{display:flex;flex-direction:column;border:1px solid var(--line,#dce3ec);border-radius:12px;overflow:hidden;background:#fff;color:inherit;text-decoration:none;transition:box-shadow .2s,border-color .2s}
+.tsm:hover{border-color:#b7c9de;box-shadow:0 10px 24px #0a244414}
+.tsm-im{height:150px;display:grid;place-items:center;background:#fff;border-bottom:1px solid var(--line,#dce3ec)}.tsm-im img{max-width:82%;max-height:84%;object-fit:contain}
+.tsm-bd{padding:10px 12px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}.tsm-bd h3{font-size:14px;margin:0;font-weight:600;color:#0e2240}.tsm-bd span{font-size:13px;font-weight:600;color:#0e2240;white-space:nowrap}
+[data-theme=dark] .tsm{background:#13233d;border-color:#2a3d5c}[data-theme=dark] .tsm-bd h3,[data-theme=dark] .tsm-bd span{color:#eef2f7}
+@media(max-width:900px){.tsm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tsm-im{height:130px}}
+/* founder: balanced mark, text and links */
+main .founder-teaser{display:grid!important;grid-template-columns:minmax(0,.85fr) minmax(0,1fr)!important;gap:48px!important;align-items:center!important;padding-block:40px!important}
+main .founder-teaser .founder-mark{min-height:0!important;height:auto!important;aspect-ratio:auto!important;padding:40px 24px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+main .founder-teaser .founder-mark img{width:104px!important;height:auto!important;margin:0!important}
+main .founder-teaser .founder-mark span{margin:0!important;text-align:center}
+main .founder-teaser>div:last-child{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+main .founder-teaser>div:last-child>*{margin:0!important}main .founder-teaser>div:last-child .text-link{margin-top:6px!important}
+@media(max-width:760px){main .founder-teaser{grid-template-columns:1fr!important;gap:22px!important}}
+/* Plug-In Solar 101 page: condensed */
+main .learn-head{padding-block:28px 8px!important}main .learn-head h1{font-size:clamp(30px,4vw,44px)!important;margin:6px 0!important}main .learn-head p{margin:4px 0!important}
+main .energy-explainer{max-width:860px;margin:6px auto 0!important}
+main .energy-stages>div{padding:10px 14px!important}main .energy-explainer figcaption{padding:8px 14px!important;font-size:11.5px!important}
+main .guide-layout{padding-block:24px!important;gap:32px!important}
+main .guide-article{padding-block:20px!important;margin:0!important}main .guide-article h2{font-size:24px!important;margin:4px 0 10px!important}
+main .guide-article p{font-size:14.5px;margin:0 0 10px}main .guide-article .three-parts{gap:12px!important;margin:12px 0!important}main .guide-article .three-parts>*{padding:14px!important}
+main .guide-article .tech-grid{gap:4px 24px!important}main .guide-article .tech-grid>*{padding-block:8px!important}main .guide-article dd{font-size:13px}
+main .guide-article details{padding-block:10px!important}
+main .guide-article:has(.rule-box){display:none!important}
+main .guide-layout aside a{padding-block:6px!important}
+/* account menu */
+.acct-menu{position:absolute;right:0;top:calc(100% + 8px);background:#fff;color:#0e2240;border:1px solid #dde3ea;border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.15);min-width:210px;padding:6px;z-index:9999;display:none;text-align:left}
+.acct-menu.on{display:block}.acct-menu a{display:block!important;padding:8px 10px!important;border-radius:6px;font-size:14px;color:inherit!important;text-decoration:none;white-space:nowrap;min-height:0!important;line-height:1.3}.acct-menu a:hover{background:rgba(14,34,64,.07)}.acct-menu hr{border:0;border-top:1px solid #dde3ea;margin:4px 0}
+[data-theme=dark] .acct-menu{background:#13233d;color:#eef2f7;border-color:#2a3d5c}
+main .guide-layout aside a:nth-of-type(3){display:none!important}
+.tsm-im{position:relative;overflow:hidden}.tsm-im img{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;padding:12px;box-sizing:border-box}
+[data-theme=dark] main .founder-teaser .founder-mark{background:#13233d!important;border:1px solid #2a3d5c}[data-theme=dark] main .founder-teaser .founder-mark span{color:#dfe6ef!important}

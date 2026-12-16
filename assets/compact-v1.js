@@ -5,22 +5,38 @@
 <div class="tsf-cols" role="navigation" aria-label="Footer"><div><h3>Explore</h3><a href="${st}#/shop">Shop solar</a><a href="${st}#/c/kits-transcendent">Transcendent Kits</a><a href="${st}#/c/kits-mango">Authorized Mango Power reseller</a><a href="${ix}#/learn">Plug-In Solar 101</a><a href="${ix}#/about">About the company</a></div>
 <div><h3>Here to help</h3><a href="${ix}#/contact">Questions &amp; support</a><a href="${st}#/policies">Shipping &amp; returns</a><a href="${st}#/policies">Safety &amp; setup</a></div>
 <div><h3>Transcendent Solar LLC</h3><span>Glen Burnie, Maryland</span><a href="mailto:info@transcendent.solar">info@transcendent.solar</a><a href="tel:+14196355107">(419) 635-5107</a></div></div></div>
-<div class="tsf-strip"><div class="tsf-seal"><img src="assets/vsbe-seal.png" alt="Maryland Veteran-Owned Small Business Enterprise Program seal" width="56" height="56"><div><strong>Maryland-certified</strong><span>Veteran-Owned Small Business</span><small>VSBE · VB26-102807</small></div></div>
+<div class="tsf-strip"><div class="tsf-left"><div class="tsf-seal"><img src="assets/vsbe-seal.png" alt="Maryland Veteran-Owned Small Business Enterprise Program seal" width="56" height="56"><div><strong>Maryland-certified</strong><span>Veteran-Owned Small Business</span><small>VSBE · VB26-102807</small></div></div><div class="tsf-legal"><a href="${st||'store.html'}#/privacy">Privacy Policy</a><a href="${st||'store.html'}#/terms">Terms of Use</a></div></div><div class="tsf-div" aria-hidden="true"></div>
 <div class="tsf-brands"><h4>Featured brands</h4><p>APsystems · Mango Power · Renogy · ZOUPW · DOKIO · HISHEN</p><p>MHPOWOS · Callsun · SunGoldPower · RICH SOLAR</p><p>Shelly · Hoymiles · EcoFlow</p><p class="tsf-plan">Planned: E-POWO · BLUETTI · Jackery</p></div></div>
-<div class="tsf-bottom"><span>© 2026 Transcendent Solar LLC · Empowering your life. Elevating your home.</span><span><a href="${st}#/policies">Privacy</a><a href="${st}#/policies">Terms</a></span></div>`;
+<div class="tsf-bottom"><span>© 2026 Transcendent Solar LLC · Empowering your life. Elevating your home.</span></div>`;
  const K=`<div class="section-heading"><div><p class="eyebrow">THE TRANSCENDENT COLLECTION</p><h2>Start with a complete kit.</h2><p class="section-sub">Three ways in. Pick the setup that fits your space, then add stands, meters and batteries as you grow.</p></div><a href="store.html#/shop" class="text-link">Shop everything →</a></div>
 <div class="tsk-grid">
 <a class="tsk" href="store.html#/c/kits-transcendent"><div class="tsk-im"><img src="store/img/kit/TK-hishen-900.webp" alt="Transcendent Kit 900W: two rigid panels, stands, EZ1-LV microinverter and cables" loading="lazy"></div><div class="tsk-bd"><span class="tsk-tag">Ready to plug in</span><h3>Transcendent Kits</h3><p>450W, 900W or 1800W. Rigid panels, DOKIO stands, APsystems EZ1-LV and cables.</p><div class="tsk-ft"><span>From <b>$749</b></span><span class="tsk-go">Shop kits →</span></div></div></a>
 <a class="tsk" href="store.html#/c/kits-mango"><div class="tsk-im"><img src="store/img/M1-1.webp" alt="Mango Power plug-in solar kit" loading="lazy"></div><div class="tsk-bd"><span class="tsk-tag">Authorized reseller</span><h3>Mango Power Kits</h3><p>Mango Power S 1200W with Zero-Export Gateway, plus the S Pro 5kW microinverter set.</p><div class="tsk-ft"><span>From <b>$2,499</b></span><span class="tsk-go">Shop Mango →</span></div></div></a>
 <a class="tsk" href="store.html#/c/kits-flex"><div class="tsk-im"><img src="store/img/kit/FX-m400.webp" alt="Flex Kit: foldable panel with EZ1-LV microinverter and cables" loading="lazy"></div><div class="tsk-bd"><span class="tsk-tag">Build your kit</span><h3>Flex Kits</h3><p>400W to 1000W foldable panels for patios, RVs and renters. Set up, pack up, take it along.</p><div class="tsk-ft"><span>From <b>$769</b></span><span class="tsk-go">Shop Flex →</span></div></div></a></div>
 <div class="tsk-more"><span>Also shop</span><a href="store.html#/c/kits-anywhere">Solar Anywhere kits</a><a href="store.html#/c/panels-rigid">Panels</a><a href="store.html#/c/batteries">Batteries &amp; power stations</a><a href="store.html#/c/micro">Microinverters</a><a href="store.html#/c/stands">Stands</a></div>`;
+ const MER=[['G7-NAVY','Transcendent koozie','$6.99'],['G1b','Campfire coffee mug','$19.99'],['G2N','Blue snapback hat','$34.99'],['G3-M','Men’s Sport-Tek zip jacket','$79.99']].map(([k,n,p])=>`<a class="tsm" href="store.html#/c/merch"><div class="tsm-im"><img src="store/img/${k}-1.webp" alt="${n}" loading="lazy"></div><div class="tsm-bd"><h3>${n}</h3><span>${p}</span></div></a>`).join('');
+ function logos(){const d=document.documentElement.dataset.theme==='dark';document.querySelectorAll('img[src*="logo-navy.svg"],img[src*="logo-white.svg"]').forEach(i=>{if(i.closest('.invoice,footer.tsf,.brand.white'))return;const s=i.getAttribute('src');const w=d?s.replace('logo-navy.svg','logo-white.svg'):s.replace('logo-white.svg','logo-navy.svg');if(w!==s)i.setAttribute('src',w)})}
  function run(){
   if(!document.querySelector('footer.tsf')){const f=document.createElement('footer');f.className='tsf';f.innerHTML=F;document.body.appendChild(f)}
-  const fe=document.querySelector('main section.featured');const mine=document.querySelector('section.tsk-sec');
-  if(fe&&!mine){const s=document.createElement('section');s.className='container tsk-sec';s.innerHTML=K;fe.parentNode.insertBefore(s,fe)}
+  const fe=document.querySelector('main section.featured');const sp=document.querySelector('main section.shop-paths');let mine=document.querySelector('section.tsk-sec');
+  if(fe&&sp&&!mine){mine=document.createElement('section');mine.className='container tsk-sec';mine.innerHTML=K;sp.parentNode.insertBefore(mine,sp)}
+  else if(fe&&sp&&mine&&mine.nextElementSibling!==sp)sp.parentNode.insertBefore(mine,sp);
   else if(!fe&&mine)mine.remove();
+  const sg=document.querySelector('main .swag .swag-grid');if(sg&&!document.querySelector('.tsm-grid')){const g=document.createElement('div');g.className='tsm-grid';g.innerHTML=MER;sg.after(g)}
+  document.querySelectorAll('.swag .section-heading a.text-link').forEach(a=>{if(a.getAttribute('href')!==st+'#/c/merch'&&ix===''){a.setAttribute('href','store.html#/c/merch');a.onclick=e=>{e.stopPropagation()}}});
+  document.querySelectorAll('.chat-launch span').forEach(x=>{if(x.textContent!=='Ask Nova AI')x.textContent='Ask Nova AI'});
+  logos();
   document.querySelectorAll('.swag a.text-link').forEach(a=>{if(/swag/i.test(a.firstChild&&a.firstChild.textContent||''))a.firstChild.textContent='See all merchandise '});
  }
- run();new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});
+ run();new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['data-theme']});
 })();
 ;(function(){function sw(){document.querySelectorAll('.shop-paths img').forEach(function(i){if(/z480\.webp/.test(i.getAttribute('src')||'')){i.src=i.getAttribute('src').replace('z480.webp','panel-clean.webp')}})}if(document.readyState!=='loading')sw();else document.addEventListener('DOMContentLoaded',sw);new MutationObserver(sw).observe(document.documentElement,{childList:true,subtree:true})})();
+;(function(){const S=!!document.querySelector('script[data-store="1"]');const b=S?'#/account/':'store.html#/account/';
+ const M=[['dashboard','My account'],['orders','Orders'],['addresses','Addresses'],['payment','Payment methods'],['details','Account details'],['discounts','Discounts &amp; verification']];
+ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[aria-label="Your account"]');let m=document.querySelector('.acct-menu');
+  if(!a){if(m&&(!e.target.closest('.acct-menu')||e.target.closest('.acct-menu a')))m.classList.remove('on');return}
+  e.preventDefault();e.stopPropagation();
+  if(!m){m=document.createElement('div');m.className='acct-menu';m.setAttribute('role','menu');m.innerHTML=M.map(([k,l])=>`<a role="menuitem" href="${b+k}">${l}</a>`).join('')+'<hr><a role="menuitem" href="'+b+'dashboard">Sign in / Create account</a>';}
+  const host=a.parentElement;if(getComputedStyle(host).position==='static')host.style.position='relative';if(m.parentElement!==host)host.appendChild(m);
+  m.classList.toggle('on');m.querySelectorAll('a').forEach(x=>x.onclick=()=>m.classList.remove('on'))},true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.querySelector('.acct-menu');if(m)m.classList.remove('on')}});addEventListener('hashchange',()=>{const m=document.querySelector('.acct-menu');if(m)m.classList.remove('on')})})();

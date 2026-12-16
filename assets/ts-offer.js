@@ -1,5 +1,5 @@
 /* Transcendent Solar discount prompts (TEST).
-   1) 5% new-customer welcome popup: after ~8s or 35% scroll, once per visit; "Maybe later" hides it for 7 days.
+   1) 5% new-customer welcome popup: when the DIY / Plug-In Solar 101 section scrolls into view (pages without it: 35% scroll), once per visit; "Maybe later" hides it for 7 days.
    2) 10% Special Thanks slide-in: when the visitor reaches the bottom of the page, once per visit.
    One discount per order. Config: window.TS_OFFER = {account, cart, mode:'wp'|'demo'} */
 (function () {
@@ -86,15 +86,16 @@
     if (get(SS, 'tsoT') || document.querySelector('.tst') || document.querySelector('.tso-bg') || /#\/(cart|checkout)/.test(location.hash) || /\/(cart|checkout)\b/.test(location.pathname)) return;
     set(SS, 'tsoT', '1');
     var t = document.createElement('div'); t.className = 'tst'; t.setAttribute('role', 'region'); t.setAttribute('aria-label', 'Special Thanks discount');
-    t.innerHTML = '<div class="tst-b">10%</div><div class="tst-t"><strong>Special Thanks: 10% off for those who serve</strong><span>Military, veterans, teachers and first responders save 10% (up to $100). Verify once in your cart.</span></div><a class="tst-go" href="' + CART + '">Unlock in cart</a><button type="button" class="tst-x" aria-label="Dismiss">×</button>';
+    t.innerHTML = '<div class="tst-b">10%</div><div class="tst-t"><strong>Special Thanks: 10% off for those who serve</strong><span>Military, veterans, teachers and first responders save 10% on orders of $500+ (up to $100). Verify once in your cart.</span></div><a class="tst-go" href="' + CART + '">Unlock in cart</a><button type="button" class="tst-x" aria-label="Dismiss">×</button>';
     document.body.appendChild(t); requestAnimationFrame(function () { t.classList.add('on'); });
     t.querySelector('.tst-x').onclick = function () { t.classList.remove('on'); setTimeout(function () { t.remove(); }, 350); };
   }
   function onScroll() {
     var h = document.documentElement, max = h.scrollHeight - innerHeight, y = scrollY;
-    if (max > 0 && y / max > 0.35) welcome();
+    var lb = document.querySelector('.learn-band');
+    if (lb) { if (lb.getBoundingClientRect().top < innerHeight * 0.6) welcome(); }
+    else if (max > 0 && y / max > 0.35) welcome();
     if (max > 0 && y > max - 700) thanks();
   }
   addEventListener('scroll', onScroll, { passive: true });
-  setTimeout(welcome, 8000);
 })();

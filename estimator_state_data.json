@@ -1,0 +1,308 @@
+{
+  "AL": {
+    "n": "Alabama",
+    "y": 1496,
+    "r": 16.33,
+    "c": "Birmingham"
+  },
+  "AK": {
+    "n": "Alaska",
+    "y": 946,
+    "r": 29.41,
+    "c": "Anchorage"
+  },
+  "AZ": {
+    "n": "Arizona",
+    "y": 1791,
+    "r": 15.05,
+    "c": "Phoenix"
+  },
+  "AR": {
+    "n": "Arkansas",
+    "y": 1481,
+    "r": 14.37,
+    "c": "Little Rock"
+  },
+  "CA": {
+    "n": "California",
+    "y": 1710,
+    "r": 29.75,
+    "c": "Los Angeles"
+  },
+  "CO": {
+    "n": "Colorado",
+    "y": 1640,
+    "r": 17.17,
+    "c": "Denver"
+  },
+  "CT": {
+    "n": "Connecticut",
+    "y": 1305,
+    "r": 24.51,
+    "c": "Hartford"
+  },
+  "DE": {
+    "n": "Delaware",
+    "y": 1349,
+    "r": 18.7,
+    "c": "Wilmington"
+  },
+  "DC": {
+    "n": "District of Columbia",
+    "y": 1344,
+    "r": 25.98,
+    "c": "Washington"
+  },
+  "FL": {
+    "n": "Florida",
+    "y": 1547,
+    "r": 14.99,
+    "c": "Orlando"
+  },
+  "GA": {
+    "n": "Georgia",
+    "y": 1460,
+    "r": 15.9,
+    "c": "Atlanta"
+  },
+  "HI": {
+    "n": "Hawaii",
+    "y": 1747,
+    "r": 47.18,
+    "c": "Honolulu"
+  },
+  "ID": {
+    "n": "Idaho",
+    "y": 1571,
+    "r": 13.37,
+    "c": "Boise"
+  },
+  "IL": {
+    "n": "Illinois",
+    "y": 1376,
+    "r": 19.32,
+    "c": "Chicago"
+  },
+  "IN": {
+    "n": "Indiana",
+    "y": 1383,
+    "r": 17.02,
+    "c": "Indianapolis"
+  },
+  "IA": {
+    "n": "Iowa",
+    "y": 1441,
+    "r": 17.06,
+    "c": "Des Moines"
+  },
+  "KS": {
+    "n": "Kansas",
+    "y": 1571,
+    "r": 15.47,
+    "c": "Wichita"
+  },
+  "KY": {
+    "n": "Kentucky",
+    "y": 1410,
+    "r": 13.8,
+    "c": "Louisville"
+  },
+  "LA": {
+    "n": "Louisiana",
+    "y": 1495,
+    "r": 12.87,
+    "c": "New Orleans"
+  },
+  "ME": {
+    "n": "Maine",
+    "y": 1289,
+    "r": 32.11,
+    "c": "Portland"
+  },
+  "MD": {
+    "n": "Maryland",
+    "y": 1409,
+    "r": 21.4,
+    "c": "Baltimore"
+  },
+  "MA": {
+    "n": "Massachusetts",
+    "y": 1314,
+    "r": 30.48,
+    "c": "Boston"
+  },
+  "MI": {
+    "n": "Michigan",
+    "y": 1333,
+    "r": 22.99,
+    "c": "Detroit"
+  },
+  "MN": {
+    "n": "Minnesota",
+    "y": 1373,
+    "r": 17.2,
+    "c": "Minneapolis"
+  },
+  "MS": {
+    "n": "Mississippi",
+    "y": 1509,
+    "r": 14.43,
+    "c": "Jackson"
+  },
+  "MO": {
+    "n": "Missouri",
+    "y": 1460,
+    "r": 16.02,
+    "c": "Kansas City"
+  },
+  "MT": {
+    "n": "Montana",
+    "y": 1471,
+    "r": 15.57,
+    "c": "Billings"
+  },
+  "NE": {
+    "n": "Nebraska",
+    "y": 1483,
+    "r": 13.54,
+    "c": "Omaha"
+  },
+  "NV": {
+    "n": "Nevada",
+    "y": 1823,
+    "r": 12.72,
+    "c": "Las Vegas"
+  },
+  "NH": {
+    "n": "New Hampshire",
+    "y": 1283,
+    "r": 27.64,
+    "c": "Manchester"
+  },
+  "NJ": {
+    "n": "New Jersey",
+    "y": 1324,
+    "r": 24.61,
+    "c": "Newark"
+  },
+  "NM": {
+    "n": "New Mexico",
+    "y": 1855,
+    "r": 16.51,
+    "c": "Albuquerque"
+  },
+  "NY": {
+    "n": "New York",
+    "y": 1312,
+    "r": 28.65,
+    "c": "New York"
+  },
+  "NC": {
+    "n": "North Carolina",
+    "y": 1466,
+    "r": 14.95,
+    "c": "Charlotte"
+  },
+  "ND": {
+    "n": "North Dakota",
+    "y": 1362,
+    "r": 13.31,
+    "c": "Fargo"
+  },
+  "OH": {
+    "n": "Ohio",
+    "y": 1357,
+    "r": 19.38,
+    "c": "Columbus"
+  },
+  "OK": {
+    "n": "Oklahoma",
+    "y": 1587,
+    "r": 14.82,
+    "c": "Oklahoma City"
+  },
+  "OR": {
+    "n": "Oregon",
+    "y": 1236,
+    "r": 15.92,
+    "c": "Portland"
+  },
+  "PA": {
+    "n": "Pennsylvania",
+    "y": 1335,
+    "r": 21.77,
+    "c": "Philadelphia"
+  },
+  "RI": {
+    "n": "Rhode Island",
+    "y": 1307,
+    "r": 28.18,
+    "c": "Providence"
+  },
+  "SC": {
+    "n": "South Carolina",
+    "y": 1485,
+    "r": 15.76,
+    "c": "Columbia"
+  },
+  "SD": {
+    "n": "South Dakota",
+    "y": 1459,
+    "r": 15.15,
+    "c": "Sioux Falls"
+  },
+  "TN": {
+    "n": "Tennessee",
+    "y": 1417,
+    "r": 13.42,
+    "c": "Nashville"
+  },
+  "TX": {
+    "n": "Texas",
+    "y": 1422,
+    "r": 15.91,
+    "c": "Houston"
+  },
+  "UT": {
+    "n": "Utah",
+    "y": 1648,
+    "r": 13.31,
+    "c": "Salt Lake City"
+  },
+  "VT": {
+    "n": "Vermont",
+    "y": 1244,
+    "r": 23.84,
+    "c": "Burlington"
+  },
+  "VA": {
+    "n": "Virginia",
+    "y": 1480,
+    "r": 17.64,
+    "c": "Virginia Beach"
+  },
+  "WA": {
+    "n": "Washington",
+    "y": 1113,
+    "r": 14.63,
+    "c": "Seattle"
+  },
+  "WV": {
+    "n": "West Virginia",
+    "y": 1372,
+    "r": 16.31,
+    "c": "Charleston"
+  },
+  "WI": {
+    "n": "Wisconsin",
+    "y": 1386,
+    "r": 19.41,
+    "c": "Milwaukee"
+  },
+  "WY": {
+    "n": "Wyoming",
+    "y": 1632,
+    "r": 14.43,
+    "c": "Cheyenne"
+  }
+}

@@ -1,0 +1,7 @@
+code,type,amount,max_discount,who,applies_to,active,notes
+WELCOME5,percent,5,50,New customers (first order),coupon-eligible items,yes,Launch new-customer code
+SUNNY5,percent,5,50,New customers (flyer QR),coupon-eligible items,yes,Grand-opening flyer code
+MIL-TEST10,percent,10,100,Verified military,coupon-eligible items,yes,Sample of a verified code (VerifyPass issues unique MIL- codes)
+TEA-TEST10,percent,10,100,Verified teachers,coupon-eligible items,yes,Sample verified teacher code
+FIR-TEST10,percent,10,100,Verified first responders,coupon-eligible items,yes,Sample verified first-responder code
+OLDPROMO,percent,15,100,Expired test code,coupon-eligible items,no,Shows how an inactive code is refused

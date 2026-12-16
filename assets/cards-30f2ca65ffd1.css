@@ -1,0 +1,18 @@
+/* Nov 18 2026: card titles, descriptions, photo carousel, lower home spacing */
+main:has(>.hero)>section:not(.hero):not(.ticker):is(.learn-band,.gallery-band,.before-after,.installs,.swag,.news,.closing,.founder-teaser){padding-block:42px}
+@media (max-width:760px){main:has(>.hero)>section:not(.hero):not(.ticker):is(.learn-band,.gallery-band,.before-after,.installs,.swag,.news,.closing,.founder-teaser){padding-block:32px}}
+.commerce-card .commerce-title{font-size:18px}
+@media (max-width:760px){.commerce-card .commerce-title{font-size:17.5px}}
+.commerce-desc{margin:0;font-size:13.5px;line-height:1.5;color:var(--muted,#4b5563)}
+.commerce-desc.detail{font-size:15px;color:inherit}
+[data-theme=dark] .commerce-desc{color:#c9d1d9}
+[data-theme=dark] .commerce-desc.detail{color:inherit}
+.ts-card-media{position:relative}
+.ts-card-media>.commerce-photo{width:100%}
+.ts-card-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:34px;height:34px;border-radius:50%;border:1px solid rgba(15,23,42,.14);background:rgba(255,255,255,.94);color:#111827;font-size:22px;line-height:1;display:grid;place-items:center;padding:0 0 3px;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.14);opacity:0;transition:opacity .2s}
+.ts-card-nav.prev{left:8px}.ts-card-nav.next{right:8px}
+.ts-card-media:hover .ts-card-nav,.ts-card-nav:focus-visible{opacity:1}
+@media (hover:none){.ts-card-nav{opacity:.92;width:32px;height:32px}}
+.ts-card-dots{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:2;display:flex;gap:5px;pointer-events:none}
+.ts-card-dots i{width:6px;height:6px;border-radius:50%;background:rgba(17,24,39,.25)}
+.ts-card-dots i.on{background:rgba(17,24,39,.75)}

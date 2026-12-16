@@ -1,0 +1,761 @@
+/* Scoped preview additions. Approved header and original styles remain untouched. */
+.ts-trust {
+  background: #e8ece8;
+  color: #263d3a;
+  border-bottom: 1px solid #d3dcd6;
+  padding: 14px 24px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.ts-trust a {
+  color: inherit;
+  text-decoration: none;
+}
+.ts-trust a:hover {
+  text-decoration: underline;
+}
+.ts-reseller-badge {
+  display: inline-block;
+  color: #34524b;
+  background: #eaf0eb;
+  border: 1px solid #cbd9d0;
+  padding: 5px 9px;
+  border-radius: 4px;
+  font-size: 11px;
+  line-height: 1.4;
+  text-decoration: none;
+  font-weight: 600;
+}
+.ts-reseller-badge:hover {
+  background: #dce8df;
+}
+.ts-kit-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 25px 28px;
+  margin: 0 0 32px;
+  background: #eef0eb;
+  border: 1px solid #d9dfd6;
+  border-radius: 8px;
+  color: #233c42;
+}
+.ts-kit-intro h2 {
+  font-size: 23px;
+  margin: 5px 0 8px;
+}
+.ts-kit-intro p {
+  max-width: 660px;
+  font-size: 14px;
+}
+.ts-kit-intro .eyebrow {
+  font-size: 10px;
+}
+.ts-actions {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ts-kit-intro .ts-actions {
+  flex-shrink: 0;
+  flex-direction: column;
+}
+.ts-small {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #52636a;
+  margin: 12px 0;
+}
+.ts-image-pending {
+  width: 100%;
+  height: 100%;
+  min-height: 180px;
+  background: #ecefe9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  padding: 24px;
+  color: #40544f;
+  text-align: center;
+}
+.ts-image-pending > span {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.ts-image-pending > strong {
+  font:
+    500 25px/1.2 Saira,
+    sans-serif;
+}
+.ts-image-pending > small {
+  font-size: 11px;
+  color: #59665e;
+}
+.ts-mango-card .commerce-photo {
+  aspect-ratio: 1.5;
+}
+.ts-mango-card .commerce-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ts-mango-card .commerce-subtitle {
+  height: auto;
+  min-height: 56px;
+}
+.ts-mango-card .commerce-price {
+  margin-top: auto;
+}
+.ts-mango-card .commerce-title {
+  text-align: left;
+}
+.ts-mango-card .ts-small {
+  margin: 0;
+}
+.ts-mango-card .commerce-price small {
+  display: block;
+}
+.ts-mango-detail .ts-image-pending {
+  height: 190px;
+  min-height: 190px;
+  margin: 15px 0;
+}
+.ts-mango-detail p {
+  margin: 14px 0;
+  line-height: 1.65;
+}
+.ts-detail-price {
+  display: flex;
+  gap: 20px;
+  align-items: baseline;
+  margin-top: 18px;
+}
+.ts-detail-price strong {
+  font-size: 28px;
+}
+.ts-detail-price > span {
+  font-size: 13px;
+  color: #52636a;
+}
+.ts-brand,
+.ts-builder {
+  padding-bottom: 90px;
+}
+.ts-brand .page-head {
+  max-width: 850px;
+}
+.ts-wordmark {
+  font:
+    500 25px/1.2 Saira,
+    sans-serif;
+  color: #314a42;
+  margin-bottom: 18px;
+}
+.ts-wordmark small {
+  display: block;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: #586a61;
+  margin-top: 4px;
+}
+.ts-brand-benefits {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  border-block: 1px solid #d4ded6;
+  padding: 28px 0;
+  margin: 24px 0;
+}
+.ts-brand-benefits h2 {
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+.ts-brand-benefits p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #52636a;
+}
+.ts-lineup-title {
+  margin: 44px 0 10px;
+  font-size: 28px;
+}
+.ts-policies {
+  margin-top: 50px;
+  max-width: 900px;
+  scroll-margin-top: 140px;
+}
+.ts-policies h2 {
+  margin-bottom: 22px;
+  font-size: 26px;
+}
+.ts-policies details {
+  border-top: 1px solid #cfd8d2;
+  padding: 18px 0;
+}
+.ts-policies summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.ts-policies p {
+  margin: 14px 0;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.ts-preview-note {
+  display: inline-block;
+  padding: 7px 10px;
+  border: 1px solid #d2d8cb;
+  background: #eef0e7;
+  color: #46583c;
+  font-size: 10px !important;
+  letter-spacing: 0.07em;
+}
+.ts-builder .page-head .ts-preview-note {
+  display: block;
+  width: fit-content;
+  color: #46583c;
+  margin-top: 8px;
+  margin-bottom: 0;
+}
+.ts-stepper {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin: 12px 0 30px;
+  scroll-margin-top: 130px;
+}
+.ts-stepper button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 12px;
+  border: 1px solid #d8dfd7;
+  border-radius: 5px;
+  background: #f7f8f3;
+  color: #526268;
+  font-size: 12px;
+  min-height: 52px;
+}
+.ts-stepper button > span {
+  border: 1px solid #b8c6ba;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+.ts-stepper .active {
+  background: #253e44;
+  border-color: #253e44;
+  color: #fff;
+}
+.ts-stepper .active > span {
+  border-color: #a4baac;
+  color: #fff;
+}
+.ts-builder-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 355px;
+  gap: 34px;
+  align-items: start;
+}
+.ts-builder-main,
+.ts-summary {
+  min-width: 0;
+}
+.ts-step {
+  color: #243f42;
+  padding: 30px;
+  background: #f5f6f0;
+  border: 1px solid #d8dfd5;
+  border-radius: 7px;
+  min-height: 360px;
+}
+.ts-step > h2 {
+  font-size: 25px;
+  margin: 8px 0 22px;
+}
+.ts-step h3 {
+  font-size: 19px;
+  margin: 18px 0 10px;
+}
+.ts-step p {
+  line-height: 1.7;
+  font-size: 14px;
+  margin: 15px 0;
+}
+.ts-step .eyebrow {
+  font-size: 10px;
+  margin: 0;
+  color: #52664d;
+}
+.ts-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 20px 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.ts-field select {
+  background: #fff;
+  border: 1px solid #bdc9c0;
+  border-radius: 4px;
+  padding: 12px;
+  color: #253c45;
+  min-height: 46px;
+  max-width: 100%;
+  width: 100%;
+  font: 400 14px/1.5 inherit;
+}
+.ts-check {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 20px 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.ts-check input {
+  accent-color: #314d43;
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+.ts-check input:disabled + span {
+  color: #69736f;
+}
+.ts-system-summary {
+  border-left: 3px solid #96a992;
+  padding: 8px 0 8px 20px;
+  margin-top: 20px;
+}
+.ts-included {
+  background: #e7eee4;
+  color: #365136;
+  border-radius: 4px;
+  padding: 12px 15px;
+  margin: 12px 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.ts-warning {
+  background: #f2ebdb;
+  border-left: 3px solid #aa8a42;
+  color: #665526;
+  padding: 13px 16px;
+  font-size: 13px !important;
+  line-height: 1.75;
+}
+.ts-warning-list {
+  padding-left: 20px;
+  font-size: 13px;
+  color: #4b5f64;
+  line-height: 1.75;
+}
+.ts-warning-list li {
+  margin: 12px 0;
+}
+.ts-state-check {
+  padding: 4px 20px 18px;
+  border: 1px solid #ced8cd;
+  background: #f9faf6;
+  border-radius: 4px;
+  margin: 20px 0;
+}
+.ts-step details {
+  padding: 16px 0;
+  border-top: 1px solid #ced8cd;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.ts-step details summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.ts-step details ul {
+  padding: 10px 20px;
+}
+.ts-step details a {
+  text-decoration: underline;
+}
+.ts-bundle-offers {
+  padding: 16px;
+  background: #e8eee3;
+  margin: 24px 0;
+}
+.ts-bundle-offers button {
+  white-space: normal;
+  text-align: left;
+}
+.ts-step-actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin: 22px 0;
+}
+.ts-step-actions .text-link {
+  margin-left: auto;
+}
+.ts-step-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ts-summary {
+  position: sticky;
+  top: 130px;
+  padding: 24px;
+  border: 1px solid #cdd9ce;
+  background: #edf1e8;
+  border-radius: 7px;
+  color: #243f42;
+}
+.ts-summary h2 {
+  font-size: 23px;
+  margin: 8px 0 14px;
+}
+.ts-summary .eyebrow {
+  font-size: 10px;
+}
+.ts-metrics {
+  margin: 20px 0;
+  border-block: 1px solid #c9d5c9;
+  padding: 10px 0;
+}
+.ts-metrics > div {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 7px 0;
+  font-size: 12px;
+}
+.ts-metrics dd {
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ts-line-items {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.ts-line-items li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 0;
+  border-bottom: 1px solid #ced8cc;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.ts-line-items strong {
+  font-size: 13px;
+}
+.ts-line-items span,
+.ts-line-items small {
+  color: #4b625c;
+}
+.ts-line-items a {
+  text-decoration: underline;
+}
+.ts-subtotal {
+  display: flex;
+  flex-direction: column;
+  margin: 22px 0 10px;
+  gap: 6px;
+  font-size: 12px;
+}
+.ts-subtotal > strong {
+  font-size: 27px;
+  font-variant-numeric: tabular-nums;
+}
+.ts-summary .full {
+  margin-top: 14px;
+}
+.ts-summary-close,
+.ts-mobile-summary,
+.ts-print {
+  display: none;
+}
+.ts-kit-open .chat-launch {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+}
+.ts-kit-open .chat-launch span {
+  display: none;
+}
+.ts-builder :is(button, a, select, input):focus-visible,
+.ts-brand :is(button, a):focus-visible,
+.ts-trust a:focus-visible {
+  outline: 3px solid #ab812a;
+  outline-offset: 3px;
+}
+.ts-builder :is(p, span, strong, li),
+.ts-brand :is(p, span, strong) {
+  overflow-wrap: anywhere;
+}
+[data-theme="dark"] .ts-step,
+[data-theme="dark"] .ts-summary,
+[data-theme="dark"] .ts-kit-intro,
+[data-theme="dark"] .ts-state-check,
+[data-theme="dark"] .ts-bundle-offers {
+  color: #e1e9e2;
+  background: #1b302d;
+  border-color: #415c50;
+}
+[data-theme="dark"] .ts-small,
+[data-theme="dark"] .ts-brand-benefits p,
+[data-theme="dark"] .ts-line-items span,
+[data-theme="dark"] .ts-line-items small,
+[data-theme="dark"] .ts-warning-list,
+[data-theme="dark"] .ts-step .eyebrow,
+[data-theme="dark"] .ts-wordmark,
+[data-theme="dark"] .ts-wordmark small {
+  color: #becdc4;
+}
+[data-theme="dark"] .ts-trust {
+  background: #21372e;
+  color: #d6e2d6;
+  border-color: #425d4b;
+}
+[data-theme="dark"] .ts-field select {
+  background: #12241f;
+  color: #e1e9e2;
+  border-color: #657b69;
+}
+/* Requested smaller homepage cards, preserving the existing grids and copy. */
+@media (min-width: 761px) {
+  .shop-paths .path-grid {
+    grid-template-rows: 218px 218px;
+  }
+  .featured .commerce-photo {
+    aspect-ratio: 1.5;
+  }
+  .swag:not(.swag-full) .swag-photo {
+    aspect-ratio: 1.55;
+  }
+}
+@media (max-width: 1000px) {
+  .ts-builder-grid {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 20px;
+  }
+  .ts-step {
+    padding: 22px;
+  }
+  .ts-stepper button {
+    padding: 10px 7px;
+    gap: 5px;
+    font-size: 11px;
+  }
+  .ts-kit-intro {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .ts-kit-intro .ts-actions {
+    flex-direction: row;
+  }
+}
+@media (max-width: 760px) {
+  .ts-builder .page-head {
+    padding-top: 24px;
+    padding-bottom: 16px;
+  }
+  .ts-builder .page-head > p:not(.eyebrow):not(.ts-preview-note) {
+    font-size: 14px;
+  }
+  .ts-trust {
+    font-size: 11px;
+    padding: 12px 20px;
+  }
+  .ts-trust span {
+    display: block;
+  }
+  .ts-brand-benefits {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .ts-brand .page-head h1,
+  .ts-builder .page-head h1 {
+    font-size: 34px;
+  }
+  .ts-builder .page-head h1 {
+    font-size: 30px;
+  }
+  .ts-stepper {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    scroll-margin-top: 100px;
+  }
+  .ts-stepper button {
+    font-size: 11px;
+    padding: 9px 6px;
+    min-height: 44px;
+    gap: 5px;
+  }
+  .ts-stepper button > span {
+    width: 21px;
+    height: 21px;
+  }
+  .ts-builder-grid {
+    display: block;
+  }
+  .ts-step {
+    padding: 21px 18px;
+  }
+  .ts-step h2 {
+    font-size: 23px;
+  }
+  .ts-summary {
+    display: none;
+  }
+  .ts-summary.is-open {
+    display: block;
+    position: fixed;
+    z-index: 110;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-height: 82dvh;
+    overflow: auto;
+    border-radius: 14px 14px 0 0;
+    padding: 20px 24px 90px;
+    box-shadow: 0 -10px 70px #122b443b;
+  }
+  .ts-summary-close {
+    display: block;
+    margin-left: auto;
+    border: 1px solid #9aada0;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+  .ts-mobile-summary {
+    display: block;
+    position: fixed;
+    z-index: 111;
+    bottom: 12px;
+    left: 20px;
+    right: 72px;
+    background: #263f43;
+    color: #fff;
+    border: 1px solid #526f67;
+    border-radius: 6px;
+    padding: 14px 12px;
+    box-shadow: 0 4px 16px #18343122;
+    font-size: 12px;
+  }
+  .ts-builder {
+    padding-bottom: 130px;
+  }
+  .ts-kit-open .chat-launch {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    padding: 0;
+    right: 14px;
+    bottom: 15px;
+  }
+  .ts-kit-open .chat-launch span {
+    display: none;
+  }
+  .ts-step-actions {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .ts-step-actions .btn {
+    padding: 11px 15px;
+    font-size: 12px;
+  }
+  .ts-step-actions .text-link {
+    font-size: 12px;
+  }
+  .ts-kit-intro {
+    padding: 20px;
+  }
+  .ts-kit-intro .ts-actions {
+    gap: 16px;
+  }
+  .ts-brand .product-grid {
+    gap: 16px;
+  }
+  .featured .commerce-photo {
+    aspect-ratio: 1.5;
+  }
+  .swag:not(.swag-full) .swag-photo {
+    aspect-ratio: 1.55;
+  }
+  /* Move the preset tag to the left; keep a touch-sized launcher. */
+  .bp-section-title {
+    display: block;
+    padding-right: 42px;
+  }
+  .bp-section-title > span {
+    display: inline-block;
+    margin-top: 8px;
+  }
+  .chat-launch {
+    max-width: 44px;
+    min-width: 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    right: 12px;
+    bottom: 14px;
+  }
+  .chat-launch span {
+    display: none;
+  }
+}
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  .ts-print,
+  .ts-print * {
+    visibility: visible !important;
+  }
+  .ts-print {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 20px;
+    color: #000;
+    background: white;
+    width: 100%;
+  }
+  .ts-print pre {
+    white-space: pre-wrap;
+    font: 11px/1.5 sans-serif;
+  }
+  .ts-print h1 {
+    font-size: 22px;
+  }
+  .ts-summary,
+  .ts-mobile-summary,
+  .chat-launch {
+    display: none !important;
+  }
+}

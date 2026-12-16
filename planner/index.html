@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simple Solar Estimation Tool | Transcendent Solar</title>
+<link rel="stylesheet" href="./vendor/leaflet.css">
+<link rel="stylesheet" href="./vendor/leaflet-geoman.css">
+<link rel="stylesheet" href="./style-v2-clean.css">
+</head>
+<body>
+<p id="boot-status" role="status" style="padding:14px 24px;margin:0;color:#082b59">Loading map and planning tools…</p>
+<details class="planner-notice info-fold"><summary><strong>Preliminary planning</strong><small>Modeled geometry, not a surveyed roof design.</small></summary><p>Public outlines can be shifted. Roof type, pitch and shading are your assumptions; chimneys and vents must be marked manually. Verify structure, electrical work, clearances and permits with qualified professionals.</p></details>
+<div class="app" inert>
+<aside class="panel">
+<section class="step" id="step-address">
+<h2><span class="num">1</span> Find your roof</h2>
+<form id="addr-form" class="addr-form" autocomplete="off">
+<label class="field grow ac-wrap"><span>Street address</span><input id="addr" name="street" required placeholder="Street address, city, state" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="addr-list" autocomplete="off"><ul id="addr-list" class="ac-list" role="listbox" hidden></ul></label>
+<label class="field zip"><span>ZIP code</span><input id="zip" inputmode="numeric" maxlength="10" placeholder="ZIP"></label>
+<button class="btn primary" id="addr-go">Find roof</button>
+</form>
+<p class="hint" id="addr-result">Enter a US address, or zoom and pan to a roof.</p>
+<details class="info-fold"><summary>Lookup &amp; privacy<small>Public providers; inputs are temporary.</small></summary><p class="hint privacy">Lookup sends typed addresses to Esri (OpenStreetMap fallback). Map, outline and production providers receive the map location. This tool keeps your inputs only in page memory.</p></details>
+</section>
+<section class="step" id="step-roof">
+<h2><span class="num">2</span> Estimate the layout</h2>
+<div class="grid2 tight">
+<label class="field"><span>Assumed roof type</span><select id="ac-rooftype"><option value="gable">Gable (2 planes)</option><option value="hip">Hip (4 planes)</option><option value="shed">Single slope</option><option value="flat">Flat / tilt racks</option></select></label>
+<label class="field"><span>Assumed roof pitch</span><select id="ac-pitch"></select></label>
+</div>
+<label class="check"><input id="ac-best" type="checkbox" checked> Use only the sunniest modeled roof side</label>
+<button class="btn auto" id="btn-autoconf" type="button">Auto-scan &amp; configure</button>
+<p class="hint" id="ac-mode" role="status">Auto frames one sunniest modeled face. Adjust corners manually.</p>
+<details class="info-fold"><summary>How Auto framing works<small>Footprint-based estimate, not a measured roof scan.</small></summary><p class="hint" id="auto-detail">Looks up an approximate public building outline, models roof faces and fits panels. This is not a measured roof-facet or obstruction scan.</p></details>
+<div class="toolbar" role="toolbar" aria-label="Roof tools">
+<button class="btn sm" id="btn-draw-face" type="button">+ Trace face</button>
+<button class="btn sm" id="btn-obstacle" type="button">+ Obstruction</button>
+<button class="btn sm" id="btn-auto" type="button">Find outline</button>
+<button class="btn sm" id="btn-measure" type="button">Measure</button>
+<button class="btn sm ghost" id="btn-clear" type="button">Clear</button>
+</div>
+<label class="check"><input id="advanced-shape" type="checkbox">Advanced shape: add or edit extra points</label>
+<details class="info-fold"><summary>Manual framing tips<small>Four large corners by default.</small></summary><p class="hint">Select a roof face and drag its white corners to match the image. Advanced shape reveals midpoint handles for adding vertices. Switching it off fits a conservative four-corner area within irregular shapes. Hide Labels to make editing easier. Click a panel to remove or restore it.</p></details>
+<div id="face-list" class="face-list"></div><details class="more" id="face-tweaks"><summary>Manual roof adjustments: pitch, shade &amp; direction</summary><div id="face-editor" class="face-editor" hidden></div></details>
+</section>
+<section class="step" id="step-panels">
+<h2><span class="num">3</span> Choose your panels</h2>
+<label class="field"><span>Panel size &amp; wattage</span><select id="preset"></select></label>
+<p class="spec-line" id="spec-line"></p>
+<details class="more"><summary>Custom panel &amp; spacing</summary>
+<div class="grid3">
+<label class="field"><span>Watts</span><input id="p-watts" type="number" min="50" max="800" step="5"></label>
+<label class="field"><span>Length (in)</span><input id="p-len" type="number" min="20" max="100" step=".1"></label>
+<label class="field"><span>Width (in)</span><input id="p-wid" type="number" min="15" max="60" step=".1"></label>
+<label class="field"><span>Cell type</span><select id="p-type"><option value="topcon">N-type TOPCon</option><option value="perc">Mono PERC</option><option value="hjt">HJT / back-contact</option></select></label>
+<label class="field"><span>Orientation</span><select id="p-orient"><option value="auto">Best fit</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
+<label class="field"><span>Gap (in)</span><input id="p-gap" type="number" min="0" max="12" step=".25" value=".75"></label>
+<label class="field"><span>Spacing mode</span><select id="p-code"><option value="irc">Modeled pathways</option><option value="uniform">Uniform edge gap</option></select></label>
+<label class="field"><span>Eave gap (in)</span><input id="p-eave" type="number" min="0" max="72" step="1" value="6"></label>
+<label class="field" id="uni-wrap" hidden><span>All edges (in)</span><input id="p-setback" type="number" min="0" max="72" step="1" value="18"></label>
+<label class="check" id="spr-wrap"><input type="checkbox" id="p-sprink"> Sprinklers</label>
+</div></details>
+<details class="more" id="code-wrap"><summary id="code-sum">Spacing assumptions</summary><div id="code-check" class="code-check"></div></details>
+</section>
+<section class="step" id="step-energy">
+<h2><span class="num">4</span> Compare energy needs</h2>
+<label class="field"><span>Energy use input</span><select id="usage-mode"><option value="kwh">Average monthly kWh (recommended)</option><option value="bill">Estimate from monthly bill</option></select></label>
+<div class="grid2">
+<label class="field" id="usage-kwh-wrap"><span>Average monthly use (kWh)</span><input id="monthly-kwh" type="number" min="0" max="1000000" value="1000"></label>
+<label class="field"><span>Target solar coverage (%)</span><input id="target" type="number" min="1" max="100" value="100"></label>
+</div>
+<div class="grid2" id="bill-inputs" hidden>
+<label class="field"><span>Monthly bill ($)</span><input id="bill" type="number" min="0" value="180"></label>
+<label class="field"><span>Rate ($/kWh)</span><input id="rate" type="number" min=".01" max="5" step=".01" value=".18"></label>
+</div>
+<details class="info-fold"><summary>About your energy input<small>Use a 12-month utility-bill average.</small></summary><p class="hint">Use the 12-month average from your utility bill. The default 1,000 kWh/month is an editable example, not a lookup of your usage. Bill-derived use can overestimate consumption because fixed charges are included.</p></details>
+<details class="more"><summary>Production model &amp; fallback</summary>
+<label class="field"><span>Production method</span><select id="energy-method"><option value="lookup">Try PVWatts weather lookup</option><option value="manual">Use my assumed annual yield</option></select></label>
+<div class="grid2">
+<label class="field"><span>PVWatts system losses (%)</span><input id="losses" type="number" min="0" max="50" value="14"></label>
+<label class="field"><span>Assumed yield (kWh/kW/year)</span><input id="annual-yield" type="number" min="1" max="4000" value="1300"></label>
+</div>
+<p class="hint">PVWatts uses a shared demo allowance and may be unavailable. Fallback uses your assumed annual AC yield, already including system losses, multiplied by DC kW and your shading adjustment. The default 1,300 is only a planning assumption. Fallback does not model pitch, direction, weather or monthly seasonality.</p>
+</details>
+<button id="btn-recalculate" class="btn" type="button">Refresh production estimate</button>
+</section>
+<details class="step fold" id="step-sun">
+<summary><h2>Sun path settings</h2></summary>
+<div class="seg" id="sun-dates"><button type="button" data-d="12-21">Dec 21</button><button type="button" data-d="03-20">Mar 20</button><button type="button" data-d="06-21" class="on">Jun 21</button><button type="button" data-d="today">Today</button></div>
+<label class="field"><span>Solar time <b id="sun-time-label">12:00</b></span><input id="sun-hour" type="range" min="4" max="20" step=".25" value="12"></label>
+<div id="sun-readout" class="sun-readout"></div>
+<label class="check"><input id="sun-show" type="checkbox"> Show sun path &amp; shadow direction</label>
+</details>
+</aside>
+<main class="mapbox">
+<div class="mapwrap"><div id="map" aria-label="Satellite roof map"></div><div class="map-banner" id="banner" hidden></div><div class="toast" id="toast" role="status" aria-live="polite"></div></div>
+<section class="dash" id="dash" aria-label="Solar and energy estimates">
+<div class="tile t-navy"><span>Panels in layout</span><b id="k-panels">0</b><small id="k-panel-w">Choose a roof</small></div>
+<div class="tile t-blue"><span>System size</span><b id="k-kw">0.00 kW</b><small>DC nameplate capacity</small></div>
+<div class="tile t-amber"><span>Annual production</span><b id="k-kwh">Not estimated</b><small>kWh/year, modeled AC</small></div>
+<div class="tile t-teal"><span>Annual energy need</span><b id="k-need">12,000 kWh</b><small id="k-need-note">From monthly use input</small></div>
+<div class="tile t-slate"><span>Energy covered</span><b id="k-offset">Not estimated</b><small>Annual energy ratio, not bill savings</small></div>
+<div class="tile t-green"><span>Panels for target</span><b id="k-target">Not estimated</b><small id="k-target-note">At modeled yield per panel</small></div>
+</section>
+<section class="result-detail">
+<p id="energy-src" role="status">Find and configure a roof to estimate production.</p>
+<p id="fit-note">Your panel requirement will be compared with this layout.</p>
+<div class="chart-wrap"><canvas id="chart" aria-label="Monthly solar production and energy need" role="img"></canvas></div>
+<div class="btn-row"><button class="btn primary" id="btn-download" type="button">Download estimate</button><button class="btn" id="btn-copy" type="button">Copy estimate</button></div>
+<details class="info-fold"><summary>How to read these results<small>Annual energy coverage is not a bill-savings guarantee.</small></summary><p class="hint">Coverage compares annual energy only. It does not establish bill offset, self-consumption, net-metering eligibility or battery capacity. Additional panels may not fit, and may have different sun exposure.</p></details>
+<details class="credits"><summary>Data &amp; limitations</summary>
+<p>Original Roof &amp; Sun Planner, adapted for this website. Imagery: Esri and Maryland iMAP; approximate outlines: FEMA USA Structures / OpenStreetMap; geocoding: Esri / OpenStreetMap; production lookup: PVWatts v8; sun positions: SunCalc. These services can fail or lack coverage.</p>
+<p>Inputs are not saved. Reopening or leaving the tool clears the estimate; download a summary before you leave. No Google credentials are requested by this slim version.</p>
+</details></section>
+</main>
+</div>
+<script src="./vendor/leaflet.js"></script>
+<script src="./vendor/leaflet-geoman.js"></script>
+<script src="./vendor/turf.min.js"></script>
+<script src="./vendor/suncalc.js"></script>
+<script src="./vendor/chart.umd.min.js"></script>
+<script src="./app-v2-clean.js"></script>
+<script>
+document.querySelectorAll('details').forEach(d=>{
+ const s=d.querySelector(':scope > summary');if(!s)return;
+ const sync=()=>s.setAttribute('aria-expanded',String(d.open));
+ d.addEventListener('toggle',sync);sync();
+});
+</script>
+<script>
+(()=>{let last=0,width=innerWidth;const app=document.querySelector('.app');function size(){const h=Math.ceil(app.getBoundingClientRect().bottom+window.scrollY)+4;if(h!==last){last=h;parent.postMessage({type:'ts-planner-height',height:h},'*')}}new ResizeObserver(size).observe(app);addEventListener('load',size);addEventListener('resize',()=>{const p=window.__planner,changed=width!==innerWidth;width=innerWidth;p?.map.invalidateSize();if(changed&&p){const f=p.state.faces.find(f=>f.id===p.state.selected);if(f)p.map.fitBounds(f.layer.getBounds(),{padding:[45,45],maxZoom:22,animate:false})}size()});})();
+</script>
+<script data-pplx-inline-edit>
+(function () {
+  if (window === window.top) return;
+
+  const allowedParentOrigins = ["https://www.perplexity.ai","https://perplexity.ai","https://testing.perplexity.ai","https://staging.perplexity.ai","https://*.preview.i.perplexity.ai","http://perplexity.localhost","http://localhost:1420","http://127.0.0.1:1420","http://localhost:3000","http://127.0.0.1:3000","http://localhost:5173","http://127.0.0.1:5173"];
+  const MAX_FONT_BYTES = 500 * 1024;
+  const MAX_TOTAL_FONT_BYTES = 2 * 1024 * 1024;
+  const DEFAULT_LINE_HEIGHT = 16;
+  let scrollForwarding = false;
+  let scrollRaf = 0;
+  let trustedTopOrigin = null;
+
+  // Allow entries like "https://*.preview.i.perplexity.ai" — the wildcard
+  // matches a single DNS label (no dots), so "https://*.foo" cannot stretch
+  // across multiple labels.
+  function matchesAllowedOrigin(origin) {
+    if (!origin) return false;
+    for (const entry of allowedParentOrigins) {
+      if (!entry.includes("*")) {
+        if (entry === origin) return true;
+        continue;
+      }
+      const pattern = new RegExp(
+        "^" +
+          entry.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^.]+") +
+          "$",
+      );
+      if (pattern.test(origin)) return true;
+    }
+    return false;
+  }
+
+  // Trust decision: when the sender is same-origin-visible (event.origin is a
+  // real origin like https://www.perplexity.ai) we trust event.origin directly.
+  // When event.origin is "null" (opaque broker srcdoc), we fall back to the
+  // broker's stamped `parentOrigin` to identify the top window. The fallback
+  // is claim-only — we rely on the browser's native `targetOrigin` enforcement
+  // on the response path (see postToTrustedTop) to ensure replies can't be
+  // delivered to anyone but the actual top window of that claimed origin.
+  function getTrustedParentOrigin(event) {
+    const forwardedParentOrigin =
+      typeof event.data.parentOrigin === "string" ? event.data.parentOrigin : null;
+    const parentOrigin = event.origin === "null" ? forwardedParentOrigin : event.origin;
+    return matchesAllowedOrigin(parentOrigin) ? parentOrigin : null;
+  }
+
+  // All responses go to window.top with targetOrigin = the allowlisted origin.
+  // An attacker that iframes us inside their own null-origin broker can claim
+  // any parentOrigin they like, but the browser will drop the reply whenever
+  // the real top's origin doesn't match — so the screenshot never leaves.
+  function postToTrustedTop(message) {
+    if (!trustedTopOrigin) return;
+    try {
+      window.top.postMessage(message, trustedTopOrigin);
+    } catch (_error) {}
+  }
+
+  const PICK_CAPABILITIES = ["pick"];
+  const PICK_CHAIN_LENGTH = 4;
+  const PICK_MAX_TEXT_CHARS = 120;
+  const PICK_MAX_HTML_CHARS = 300;
+
+  function truncate(value, maxChars) {
+    return value.length > maxChars ? value.slice(0, maxChars - 1) + "…" : value;
+  }
+
+  function isPickableElement(element) {
+    return (
+      element instanceof Element &&
+      element !== document.documentElement &&
+      element !== document.body
+    );
+  }
+
+  function resolvePickTarget(x, y) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    const element = document.elementFromPoint(x, y);
+    return isPickableElement(element) ? element.closest("svg") || element : null;
+  }
+
+  function pickLabel(element) {
+    if (element.id) return element.localName + "#" + element.id;
+    return [element.localName].concat(Array.from(element.classList).slice(0, 2)).join(".");
+  }
+
+  // Only attributes that help find the element in source. data-* values and URL
+  // query strings or fragments can carry tokens.
+  const PICK_ATTRIBUTES = new Set([
+    "id",
+    "class",
+    "name",
+    "type",
+    "role",
+    "alt",
+    "aria-label",
+    "href",
+    "src",
+  ]);
+
+  function pickAttributeValue(attribute) {
+    return attribute.name === "href" || attribute.name === "src"
+      ? attribute.value.split(/[?#]/)[0]
+      : attribute.value;
+  }
+
+  function describePickElement(element) {
+    const chain = [];
+    for (
+      let current = element;
+      isPickableElement(current) && chain.length < PICK_CHAIN_LENGTH;
+      current = current.parentElement
+    ) {
+      chain.unshift(current);
+    }
+    const attributes = Array.from(element.attributes)
+      .filter((attribute) => PICK_ATTRIBUTES.has(attribute.name))
+      .map((attribute) => ` ${attribute.name}="${pickAttributeValue(attribute).replace(/"/g, "&quot;")}"`)
+      .join("");
+    const text = (element.innerText || element.textContent || "").replace(/\s+/g, " ").trim();
+    return {
+      chain: chain.map(pickLabel),
+      html: truncate(`<${element.localName}${attributes}>`, PICK_MAX_HTML_CHARS),
+      text: text ? truncate(text, PICK_MAX_TEXT_CHARS) : undefined,
+    };
+  }
+
+  // Hover asks once per frame, and innerText on a large section forces layout,
+  // so only the rect is re-read while the pointer stays on the same element.
+  // Clicks ask for fresh details since the page may have changed the element.
+  let lastPick = null;
+
+  function describePickTarget(element, fresh) {
+    if (fresh || lastPick?.element !== element) {
+      lastPick = { element, details: describePickElement(element) };
+    }
+    const rect = element.getBoundingClientRect();
+    return {
+      rect: { x: rect.left, y: rect.top, width: rect.width, height: rect.height },
+      ...lastPick.details,
+    };
+  }
+
+  function inlineAll(original, clone) {
+    if (original.nodeType !== 1 || clone.nodeType !== 1) return;
+
+    try {
+      const computedStyle = getComputedStyle(original);
+      // cssText on a computed style is the serialized declaration in modern
+      // Chromium/Safari — a single read beats enumerating ~400 longhand
+      // properties. Firefox returns "" here, so we fall back on empty.
+      const serialized = computedStyle.cssText;
+      if (serialized) {
+        clone.style.cssText = serialized;
+      } else {
+        const parts = new Array(computedStyle.length);
+        for (let index = 0; index < computedStyle.length; index += 1) {
+          const property = computedStyle[index];
+          parts[index] = `${property}:${computedStyle.getPropertyValue(property)};`;
+        }
+        clone.style.cssText = parts.join("");
+      }
+    } catch (_error) {}
+
+    const originalChildren = original.children;
+    const clonedChildren = clone.children;
+    for (
+      let index = 0;
+      index < originalChildren.length && index < clonedChildren.length;
+      index += 1
+    ) {
+      inlineAll(originalChildren[index], clonedChildren[index]);
+    }
+  }
+
+  function extractFontUrl(srcValue) {
+    const matches = [
+      ...srcValue.matchAll(
+        /url\(["']?([^"')]+)["']?\)(?:\s*format\(["']?([^"')]+)["']?\))?/gi,
+      ),
+    ];
+    if (matches.length === 0) return null;
+    const woff2 = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff2"));
+    if (woff2) return woff2[1];
+    const woff = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff"));
+    if (woff) return woff[1];
+    return matches[0][1];
+  }
+
+  // Cache resolved font URL -> data URI across captures. Fonts on a page
+  // essentially never change, and a batch run emits multiple captures back to
+  // back — without this we'd refetch + re-base64 every time.
+  const fontDataUriCache = new Map();
+  const SRC_DECLARATION_RE = /src\s*:\s*[^;}]+/i;
+
+  async function fetchAsDataUri(url) {
+    if (fontDataUriCache.has(url)) return fontDataUriCache.get(url);
+    let dataUri = null;
+    try {
+      const response = await fetch(url, { mode: "cors", credentials: "omit" });
+      if (response.ok) {
+        const blob = await response.blob();
+        if (blob.size <= MAX_FONT_BYTES) {
+          dataUri = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () =>
+              resolve(typeof reader.result === "string" ? reader.result : null);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(blob);
+          });
+        }
+      }
+    } catch (_error) {
+      dataUri = null;
+    }
+    fontDataUriCache.set(url, dataUri);
+    return dataUri;
+  }
+
+  function collectFontFaceRuleTexts() {
+    const rules = [];
+    for (const sheet of document.styleSheets) {
+      let cssRules;
+      try {
+        cssRules = sheet.cssRules;
+      } catch (_error) {
+        continue;
+      }
+      if (!cssRules) continue;
+      for (const rule of cssRules) {
+        const cssText = rule.cssText || "";
+        if (cssText.startsWith("@font-face")) rules.push(cssText);
+      }
+    }
+    return rules;
+  }
+
+  async function buildInlinedFontCss() {
+    const ruleTexts = collectFontFaceRuleTexts();
+    if (ruleTexts.length === 0) return null;
+
+    const resolved = ruleTexts.map((cssText) => {
+      if (!SRC_DECLARATION_RE.test(cssText)) return null;
+      const srcMatch = cssText.match(/src\s*:\s*([^;}]+)[;}]/i);
+      if (!srcMatch) return null;
+      const url = extractFontUrl(srcMatch[1]);
+      if (!url) return null;
+      try {
+        return { cssText, url: new URL(url, document.baseURI).href };
+      } catch (_error) {
+        return null;
+      }
+    });
+
+    const dataUris = await Promise.all(
+      resolved.map((entry) => (entry ? fetchAsDataUri(entry.url) : Promise.resolve(null))),
+    );
+
+    const inlined = [];
+    let totalBytes = 0;
+    for (let index = 0; index < resolved.length; index += 1) {
+      const entry = resolved[index];
+      const dataUri = dataUris[index];
+      if (!entry || !dataUri) continue;
+      const approxBytes = dataUri.length * 0.75;
+      if (totalBytes + approxBytes > MAX_TOTAL_FONT_BYTES) break;
+      totalBytes += approxBytes;
+      inlined.push(entry.cssText.replace(SRC_DECLARATION_RE, `src: url("${dataUri}")`));
+    }
+    return inlined.length > 0 ? inlined.join("\n") : null;
+  }
+
+  function stripExternal(clone) {
+    const images = clone.querySelectorAll("img");
+    for (let index = 0; index < images.length; index += 1) {
+      const src = images[index].getAttribute("src");
+      if (src && !src.startsWith("data:")) images[index].removeAttribute("src");
+    }
+
+    const elements = clone.querySelectorAll("*");
+    for (let index = 0; index < elements.length; index += 1) {
+      const style = elements[index].style.cssText;
+      if (style && style.includes("url(")) {
+        elements[index].style.cssText = style.replace(
+          /url\(["']?(?!data:)[^)"']*["']?\)/gi,
+          "none",
+        );
+      }
+    }
+  }
+
+  function emitScroll() {
+    scrollRaf = 0;
+    if (!scrollForwarding) return;
+    postToTrustedTop({
+      type: "INLINE_EDIT_SCROLL",
+      scrollX: window.scrollX,
+      scrollY: window.scrollY,
+      capabilities: PICK_CAPABILITIES,
+    });
+  }
+
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (!scrollForwarding || scrollRaf) return;
+      scrollRaf = requestAnimationFrame(emitScroll);
+    },
+    { passive: true, capture: true },
+  );
+
+  async function handleCaptureRequest(event) {
+    const requestId = event.data.requestId;
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    function postResult(dataUrl) {
+      postToTrustedTop({
+        type: "INLINE_EDIT_SCREENSHOT_RESULT",
+        requestId,
+        dataUrl,
+        scrollX,
+        scrollY,
+      });
+    }
+
+    try {
+      // Wait for any pending web fonts to resolve so both inline metrics and
+      // the @font-face inlining below see the same loaded faces.
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await document.fonts.ready;
+        } catch (_error) {}
+      }
+
+      const clone = document.documentElement.cloneNode(true);
+      inlineAll(document.documentElement, clone);
+
+      const removedNodes = clone.querySelectorAll("script,link[rel=\"stylesheet\"],style");
+      for (let index = 0; index < removedNodes.length; index += 1) {
+        removedNodes[index].remove();
+      }
+
+      stripExternal(clone);
+
+      // Re-embed web fonts as data-URI @font-face rules so the SVG rasterizer
+      // can resolve them — external font URLs aren't fetched during
+      // foreignObject rendering, which would otherwise force a fallback face
+      // and change text metrics.
+      const inlinedFontCss = await buildInlinedFontCss();
+      if (inlinedFontCss) {
+        const styleEl = document.createElement("style");
+        styleEl.textContent = inlinedFontCss;
+        const head = clone.querySelector("head");
+        if (head) head.appendChild(styleEl);
+        else clone.insertBefore(styleEl, clone.firstChild);
+      }
+
+      const html = new XMLSerializer().serializeToString(clone);
+      const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+        '<foreignObject width="100%" height="100%">' +
+        `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${width}px;height:${height}px;overflow:hidden">` +
+        `<div style="position:relative;left:-${scrollX}px;top:-${scrollY}px">` +
+        html +
+        "</div></div></foreignObject></svg>";
+      const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      const image = new Image();
+      image.onload = function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(image, 0, 0);
+        postResult(canvas.toDataURL("image/png"));
+      };
+      image.onerror = function () {
+        postResult(null);
+      };
+      image.src = svgUrl;
+    } catch (_error) {
+      postResult(null);
+    }
+  }
+
+  window.addEventListener("message", function (event) {
+    if (!event.data) return;
+    // Only accept messages from the direct parent frame. Blocks sibling /
+    // unrelated-window postMessage senders that could otherwise reach us.
+    if (event.source !== window.parent) return;
+
+    const trustedParentOrigin = getTrustedParentOrigin(event);
+    if (!trustedParentOrigin) return;
+    trustedTopOrigin = trustedParentOrigin;
+
+    if (event.data.type === "INLINE_EDIT_PICK") {
+      const element = resolvePickTarget(event.data.x, event.data.y);
+      postToTrustedTop({
+        type: "INLINE_EDIT_PICK_RESULT",
+        seq: event.data.seq,
+        target: element ? describePickTarget(element, event.data.fresh === true) : null,
+      });
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_START") {
+      scrollForwarding = true;
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_STOP") {
+      scrollForwarding = false;
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      scrollRaf = 0;
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_BY") {
+      const { deltaX, deltaY, deltaMode } = event.data;
+      if (!scrollForwarding || !Number.isFinite(deltaX) || !Number.isFinite(deltaY)) return;
+      if (deltaMode !== 0 && deltaMode !== 1 && deltaMode !== 2) return;
+      const lineHeight =
+        parseFloat(getComputedStyle(document.documentElement).lineHeight) || DEFAULT_LINE_HEIGHT;
+      const scaleX = deltaMode === 1 ? lineHeight : deltaMode === 2 ? window.innerWidth : 1;
+      const scaleY = deltaMode === 1 ? lineHeight : deltaMode === 2 ? window.innerHeight : 1;
+      // The selection overlay receives the wheel event instead of this iframe.
+      // Instant scrolling preserves trackpad deltas even on smooth-scroll sites.
+      window.scrollBy({ left: deltaX * scaleX, top: deltaY * scaleY, behavior: "instant" });
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type !== "INLINE_EDIT_CAPTURE_REQUEST") return;
+
+    handleCaptureRequest(event);
+  });
+})();
+
+
+</script></body></html>

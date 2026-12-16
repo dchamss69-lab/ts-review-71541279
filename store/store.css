@@ -146,3 +146,18 @@ footer .footer-bottom a{color:inherit}
 .mob-theme{display:none}
 .header[data-nav-layout=collapsed] #main-navigation .mob-theme{display:block;font:inherit;font-size:14px;background:none;border:0;color:inherit;text-align:left;padding:12px;cursor:pointer}
 .header[data-nav-layout=collapsed] .ts-dd-panel{display:flex}
+
+.gal .main{position:relative;touch-action:pan-y;user-select:none}
+.gnav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.92);color:#0e2240;font-size:28px;line-height:38px;cursor:pointer;display:grid;place-items:center;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.gnav.prev{left:10px}.gnav.next{right:10px}.gnav:hover{background:#fff}
+.gcount{position:absolute;bottom:10px;right:12px;background:rgba(14,34,64,.78);color:#fff;font-size:12px;padding:3px 9px;border-radius:20px}
+.gal .thumbs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}
+.gal .thumbs img{flex:0 0 64px}
+ul.incl{list-style:none;padding:0;margin:6px 0 14px}ul.incl li{padding:9px 0;border-bottom:1px solid var(--line)}ul.incl li:last-child{border-bottom:0}
+ul.incl b{display:block}ul.incl span{display:block;font-size:13px;opacity:.78;margin-top:2px}
+ul.hl{padding-left:18px;margin:6px 0 14px}ul.hl li{margin:4px 0}
+.deliv{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:14px 16px}.deliv h3{font-size:15px;margin:0 0 8px}
+.deliv .drow{margin:6px 0;font-size:14px}.dbadge{display:inline-block;background:#e8f4ec;color:#1d6b3a;font-weight:600;font-size:13px;padding:4px 10px;border-radius:20px}
+.deliv .btn.small{margin-top:8px;padding:8px 14px;font-size:14px;display:inline-block}
+[data-theme=dark] .gnav{background:rgba(20,28,40,.9);color:#fff}[data-theme=dark] .dbadge{background:#173524;color:#8fe0ab}
+@media (max-width:860px){.pdp>div:first-child:has(> .specs){display:contents}.pdp>div:first-child>.gal{order:1}.pdp>.buy{order:2}.pdp>div:first-child>.specs{order:3}.pdp{gap:18px}}

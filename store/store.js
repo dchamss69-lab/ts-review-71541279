@@ -15,6 +15,7 @@ const FXIMG=(k,m)=>`${KIT}FX-${k}${m?'-m':''}.webp`;
 const LIFE_M=['life_96','life_36'].map(x=>LIFE+x+'.webp'),LIFE_Z=['life_103','life_104','life_101','life_99','life_111','life_107','life_132'].map(x=>LIFE+x+'.webp');
 const ADD_APM=KIT+'addon-apmeter.webp',ADD_SHELLY=KIT+'addon-shelly.webp';
 if(KI){KI.K0=[TKIMG('hishen',450),...(KI.K0||[]).slice(1)];KI.K1=[TKIMG('hishen',900),...(KI.K1||[]).slice(1)];KI.K2=[TKIMG('hishen',1800),...(KI.K2||[]).slice(1)];}
+['F4'].forEach(k=>P[k]&&(P[k].imgs=[...P[k].imgs,...LIFE_M]));['F12','F2','F3a'].forEach(k=>P[k]&&(P[k].imgs=[...P[k].imgs,...LIFE_Z]));
 function galHTML(g){g=[...new Set(g.filter(Boolean))];return `<div class="gal" data-n="${g.length}"><div class="main"><img id="gmain" src="${g[0]}" alt="" draggable="false">${g.length>1?`<button type="button" class="gnav prev" aria-label="Previous photo">&#8249;</button><button type="button" class="gnav next" aria-label="Next photo">&#8250;</button><span class="gcount">1 / ${g.length}</span>`:''}</div><div class="thumbs">${g.map((x,i)=>`<img src="${x}" data-i="${i}" class="${i?'':'on'}" alt="" loading="lazy">`).join('')}</div></div>`}
 function inc(items){return `<h3>What's included</h3><ul class="incl">${items.map(([q,t,d])=>`<li><b>${q} × ${esc(t)}</b>${d?`<span>${esc(d)}</span>`:''}</li>`).join('')}</ul>`}
 function hl(items){return `<h3>Key highlights</h3><ul class="hl">${items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`}
@@ -52,7 +53,7 @@ function buildNav(){
  $('#mobBtn').onclick=()=>$('#main-navigation').classList.toggle('open');
  $('#mobTheme').onclick=()=>$('#themeBtn').click();$('#themeBtn').onclick=()=>{const d=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=d;};
  $('#searchBtn').onclick=()=>{const b=$('#searchBar');b.hidden=!b.hidden;if(!b.hidden)$('#searchIn').focus()};
- $('#searchIn').oninput=e=>{const q=e.target.value.trim();if(q.length>1)location.hash='#/search/'+encodeURIComponent(q)};
+ $('#searchIn').onkeydown=e=>{if(e.key==='Enter'){const q=e.target.value.trim();if(q)location.hash='#/search/'+encodeURIComponent(q)}};
 }
 
 /* ---------------- pricing: kits ---------------- */
@@ -154,18 +155,60 @@ function catGrid(id){
  if(id==='kits-anywhere')return kitsAnywhere();
  return (G[id]||[]).map(card);
 }
-function vShop(){
- let h=catHead(null)+`<div class="cat-tiles">${CATS.map(c=>{const s=c.id.startsWith('kits-transcendent')?null:(G[c.id]||[])[0];const im=c.id==='kits-transcendent'?(KI.K1||[])[0]:c.id==='kits-flex'?img('F4'):c.id==='kits-anywhere'?img('EF-D3P'):img(s);return `<a class="tile" href="#/c/${c.id}"><img src="${im}" alt=""><span><b>${c.l}</b><small>${c.d}</small></span></a>`}).join('')}</div>`;
- for(const c of CATS){h+=`<div class="sec-h"><h2>${c.l}</h2><a href="#/c/${c.id}">See all</a></div><div class="st-grid">${catGrid(c.id).slice(0,4).join('')}</div>`}
- return h;
-}
+
+/* ---------------- listing with filters ---------------- */
+const BRANDS=['APsystems','EcoFlow','Hoymiles','HISHEN','RICH SOLAR','Renogy','Callsun','Seraphim','ZOUPW','MHPOWOS','DOKIO','PFCTART','Mango Power','Anker','BLUETTI','Jackery','PECRON','Marstek','Bateria Power','Transcendent Solar'];
+const brandOf=n=>{n=n.toLowerCase();if(/^transcendent kit|^transcendent double/.test(n))return 'Transcendent Solar';if(/^flex kit/.test(n))return 'Transcendent Solar';if(/solar anywhere/.test(n))return 'Transcendent Solar';const b=BRANDS.find(b=>n.includes(b.toLowerCase()));return b||'Transcendent Solar'};
+const PR=[['u100','Under $100',0,100],['100','$100 – $500',100,500],['500','$500 – $1,000',500,1000],['1000','$1,000 – $2,500',1000,2500],['2500','$2,500 and up',2500,1e9]];
+let ITEMS=null;
+function allItems(){if(ITEMS)return ITEMS;ITEMS=[];let ord=0;
+ const kit=(cat,html,name,price,brands)=>ITEMS.push({cat,html,name,price,status:'ok',brand:'Transcendent Solar',kit:true,ord:ord++,text:(name+' '+(brands||'')).toLowerCase()});
+ Object.entries(TK.sizes).forEach(([sz,s])=>{const r=priceTK({size:sz,brand:'hishen',stand:'dokio',micro:'ez1',meter:'no',ext:'none',par:'2m'});kit('kits-transcendent',kitCard(`#/kit/transcendent/${sz}`,s.name,[(KI[s.img]||[])[0]],r.price,`${s.l} · EZ1-LV · choose HISHEN, RICH, Callsun or Seraphim`,r.parts,'Ready to plug in'),s.name,r.price,'hishen rich callsun seraphim apsystems ez1 dokio rigid panel kit')});
+ kit('kits-flex',kitsFlex()[0],'Flex Kit 400W–1000W',769,'mhpowos zoupw foldable apsystems ez1 kit');
+ Object.keys(SA_BAT).forEach(b=>{const first=SA_BAT[b].ok[0];const r=priceSA({bat:b,panel:first,ext:'none'});kit('kits-anywhere',kitCard(`#/kit/anywhere/${b}`,'Solar Anywhere · '+SA_BAT[b].l,[img(b),img(SA_PAN[first].sku)],r.price,'Power station + folding panel + adapter',r.parts,'Off-grid'),'Solar Anywhere '+SA_BAT[b].l,r.price,SA_BAT[b].l+' mhpowos zoupw folding off-grid kit')});
+ CATS.forEach(c=>{if(/^kits-(transcendent|flex|anywhere)$/.test(c.id))return;(G[c.id]||[]).forEach(sku=>{const p=P[sku];if(!p)return;ITEMS.push({cat:c.id,sku,html:card(sku),name:p.name,price:p.price,status:p.status,brand:brandOf(p.name),ord:ord++,text:(p.name+' '+(typeof p.specs==='string'?p.specs:'')+' '+c.l).toLowerCase()})})});
+ return ITEMS}
+const FS={q:'',cats:new Set(),brands:new Set(),price:new Set(),avail:new Set(),sort:'featured'};
+function filtered(){let it=allItems().filter(i=>(!FS.cats.size||FS.cats.has(i.cat))&&(!FS.brands.size||FS.brands.has(i.brand))&&(!FS.avail.size||FS.avail.has(i.status))&&(!FS.price.size||[...FS.price].some(k=>{const r=PR.find(x=>x[0]===k);return i.price!=null&&i.price>=r[2]&&i.price<r[3]})));
+ if(FS.q){const w=FS.q.toLowerCase().split(/\s+/).filter(Boolean);it=it.filter(i=>w.every(x=>i.text.includes(x)))}
+ const pv=i=>i.price==null?1e12:i.price;
+ if(FS.sort==='plh')it.sort((a,b)=>pv(a)-pv(b));else if(FS.sort==='phl')it.sort((a,b)=>(b.price||0)-(a.price||0));else if(FS.sort==='az')it.sort((a,b)=>a.name.localeCompare(b.name));
+ else it.sort((a,b)=>(a.status==='ok'?0:1)-(b.status==='ok'?0:1)||a.ord-b.ord);
+ return it}
+const anyF=()=>FS.q||FS.cats.size||FS.brands.size||FS.price.size||FS.avail.size||FS.sort!=='featured';
+function cbx(group,v,l,n){return `<label class="fx"><input type="checkbox" data-g="${group}" value="${esc(v)}" ${FS[group].has(v)?'checked':''}><span>${esc(l)}</span>${n!=null?`<small>${n}</small>`:''}</label>`}
+function sidebar(){const all=allItems();const cnt=(f)=>all.filter(f).length;
+ const brands=BRANDS.filter(b=>cnt(i=>i.brand===b));
+ return `<aside class="filters" id="filters"><div class="f-head"><b>Filters</b><button type="button" class="f-clear" id="fclear">Clear all</button><button type="button" class="f-close" id="fclose" aria-label="Close filters">×</button></div>
+ <div class="fgrp"><input type="search" id="fq" class="fq" placeholder="Search products" value="${esc(FS.q)}" aria-label="Search products"></div>
+ <details class="fgrp" open><summary>Kits</summary>${CATS.filter(c=>c.grp==='Kits').map(c=>cbx('cats',c.id,c.l,cnt(i=>i.cat===c.id))).join('')}</details>
+ <details class="fgrp" open><summary>Parts &amp; more</summary>${CATS.filter(c=>c.grp!=='Kits').map(c=>cbx('cats',c.id,c.l,cnt(i=>i.cat===c.id))).join('')}</details>
+ <details class="fgrp"><summary>Brand</summary>${brands.map(b=>cbx('brands',b,b,cnt(i=>i.brand===b))).join('')}</details>
+ <details class="fgrp" open><summary>Price</summary>${PR.map(r=>cbx('price',r[0],r[1])).join('')}</details>
+ <details class="fgrp" open><summary>Availability</summary>${cbx('avail','ok','In stock',cnt(i=>i.status==='ok'))}${cbx('avail','soon','Coming soon',cnt(i=>i.status==='soon'))}${cbx('avail','quote','Quote',cnt(i=>i.status==='quote'))}</details></aside>`}
+function results(){const it=filtered();
+ const chipsOn=[FS.q?['q',FS.q,'“'+FS.q+'”']:null,...[...FS.cats].map(v=>['cats',v,(catById(v)||{}).l]),...[...FS.brands].map(v=>['brands',v,v]),...[...FS.price].map(v=>['price',v,PR.find(r=>r[0]===v)[1]]),...[...FS.avail].map(v=>['avail',v,{ok:'In stock',soon:'Coming soon',quote:'Quote'}[v]])].filter(Boolean);
+ let body;
+ if(!anyF()){body=CATS.map(c=>{const g=it.filter(i=>i.cat===c.id);return g.length?`<section class="lsec"><div class="sec-h"><h2>${c.l}</h2><span class="note">${g.length} item${g.length>1?'s':''}</span><a href="#/c/${c.id}">See all</a></div><div class="st-grid">${g.slice(0,4).map(i=>i.html).join('')}</div></section>`:''}).join('')}
+ else body=it.length?`<div class="st-grid">${it.map(i=>i.html).join('')}</div>`:`<div class="empty"><p>No products match these filters.</p><button type="button" class="btn ghost" id="fclear2">Clear filters</button></div>`;
+ return `<div class="ltop"><button type="button" class="btn ghost small f-open" id="fopen">Filters${chipsOn.length?` (${chipsOn.length})`:''}</button><span class="note">${it.length} product${it.length===1?'':'s'}</span><label class="sortl">Sort <select id="fsort"><option value="featured">Featured</option><option value="plh">Price: low to high</option><option value="phl">Price: high to low</option><option value="az">Name: A–Z</option></select></label></div>${chipsOn.length?`<div class="fchips">${chipsOn.map(([g,v,l])=>`<button type="button" class="fchip" data-g="${g}" data-v="${esc(v)}">${esc(l)} ×</button>`).join('')}</div>`:''}${body}`}
+function vListing(head){return `${head}<div class="listing">${sidebar()}<div class="lres" id="lres">${results()}</div></div>`}
+function bindListing(){const rr=()=>{$('#lres').innerHTML=results();bindRes()};
+ const bindRes=()=>{const so=$('#fsort');so.value=FS.sort;so.onchange=()=>{FS.sort=so.value;rr()};
+  app.querySelectorAll('.fchip').forEach(b=>b.onclick=()=>{const g=b.dataset.g;if(g==='q'){FS.q='';$('#fq').value=''}else{FS[g].delete(b.dataset.v);const c=app.querySelector(`.filters input[data-g="${g}"][value="${CSS.escape(b.dataset.v)}"]`);if(c)c.checked=false}rr()});
+  const o=$('#fopen');if(o)o.onclick=()=>$('#filters').classList.add('on');const c2=$('#fclear2');if(c2)c2.onclick=clr};
+ const clr=()=>{FS.q='';['cats','brands','price','avail'].forEach(k=>FS[k].clear());FS.sort='featured';app.querySelectorAll('.filters input[type=checkbox]').forEach(c=>c.checked=false);$('#fq').value='';rr()};
+ app.querySelectorAll('.filters input[type=checkbox]').forEach(c=>c.onchange=()=>{FS[c.dataset.g][c.checked?'add':'delete'](c.value);rr()});
+ let t;$('#fq').oninput=e=>{clearTimeout(t);t=setTimeout(()=>{FS.q=e.target.value.trim();rr()},150)};
+ $('#fclear').onclick=clr;$('#fclose').onclick=()=>$('#filters').classList.remove('on');bindRes()}
+function vShop(){FS.cats.clear();return vListing(catHead(null))}
 function vCat(id){const c=catById(id);if(!c)return vShop();
  let tabs='';if(c.grp==='Kits')tabs=`<div class="tabs">${CATS.filter(x=>x.grp==='Kits').map(x=>`<a class="${x.id===id?'on':''}" href="#/c/${x.id}">${x.l}</a>`).join('')}</div>`;
  if(id.startsWith('panels'))tabs=`<div class="tabs"><a class="${id==='panels-rigid'?'on':''}" href="#/c/panels-rigid">Rigid</a><a class="${id==='panels-fold'?'on':''}" href="#/c/panels-fold">Foldable</a></div>`;
  let extra='';
  if(id==='kits-transcendent')extra=`<div class="warn">Every Transcendent Kit can be built with HISHEN (in stock), RICH SOLAR, Callsun or Seraphim panels. Pick the brand inside the kit and the price updates for the 1-, 2- and 4-panel kits.</div>`;
  if(id==='kits-anywhere')extra=`<div class="warn">Panels are matched to each station's solar input limit, so only combinations that work are offered.</div>`;
- return catHead(c,c.l)+tabs+extra+`<div class="st-grid">${catGrid(id).join('')}</div>`}
+ FS.cats=new Set([id]);FS.q='';return vListing(catHead(c,c.l)+tabs+extra)}
 function chips(name,opts,cur,disabled){return `<div class="chips" data-opt="${name}">${opts.map(([v,l,s])=>`<button type="button" class="chip ${v==cur?'on':''}" data-v="${v}" ${disabled&&disabled.includes(v)?'disabled':''}>${l}${s?`<small>${s}</small>`:''}</button>`).join('')}</div>`}
 function sel(name,opts,cur){return `<select data-opt="${name}">${opts.map(([v,l])=>`<option value="${v}" ${v==cur?'selected':''}>${l}</option>`).join('')}</select>`}
 function kitPage(type,arg){
@@ -288,23 +331,23 @@ function vOrder(){let o;try{o=JSON.parse(MEM.getItem('ts-last-order'))}catch(e){
  <p style="color:#586572;margin-top:14px">Setup and safety guidance ships with every kit. Plug-in kits: follow your state rules and utility notice requirements.</p></div></div>`}
 function vCodes(){return `<div class="st-wrap"><p class="eyebrow">Owner preview</p><h1 class="st-h1">Discount codes loaded</h1><p class="st-lead">These come from <b>store/discount-codes.csv</b>. Edit the spreadsheet and the store picks up the changes. Only one code per order, and every code has a dollar cap.</p><div class="tscroll"><table class="st-table"><tr><th>Code</th><th>Discount</th><th>Max</th><th>Who</th><th>Active</th><th>Notes</th></tr>${CODES.map(c=>`<tr><td><b>${esc(c.code)}</b></td><td>${c.amount}%</td><td>${money0(c.max_discount)}</td><td>${esc(c.who)}</td><td>${c.active}</td><td>${esc(c.notes)}</td></tr>`).join('')}</table></div></div>`}
 function vPolicies(){return `<div class="st-wrap"><h1 class="st-h1">Shipping, returns &amp; safety</h1><div class="specs"><h3>Shipping</h3><p>We ship to states that allow plug-in solar, plus Maryland local delivery and Glen Burnie pickup. Off-grid kits and batteries can ship more widely.</p><h3>Payment</h3><p>Your card is authorized at checkout and captured after a quick stock check.</p><h3>Returns &amp; warranty</h3><p>Final return window and manufacturer warranty terms are posted at launch.</p><h3>Safety</h3><p>Every kit ships with setup and safety guidance. Whole-home meters install inside the breaker panel; we recommend a licensed electrician for that step.</p></div></div>`}
-function vSearch(q){q=q.toLowerCase();const hits=Object.keys(P).filter(s=>(P[s].name+' '+P[s].specs).toLowerCase().includes(q));return `<div class="st-wrap"><h1 class="st-h1">Results for “${esc(q)}”</h1><p class="st-lead">${hits.length} products</p><div class="st-grid">${hits.map(card).join('')}</div></div>`}
+function vSearch(q){FS.q=q;FS.cats.clear();return vListing(catHead(null))}
 function vAccount(){return `<div class="st-wrap"><h1 class="st-h1">Your account</h1><div class="panel" style="max-width:520px"><p class="note">Preview: sign-in and order history come with the live WooCommerce store.</p><a class="btn" href="#/order/last">View last test order</a></div></div>`}
 
 function route(){
  const h=decodeURIComponent(location.hash.replace(/^#\/?/,''));const [a,b,c]=h.split('/');
  let html='';window.scrollTo(0,0);
  if(a==='kit'){kitPage(b,c);upd();return}
- if(a==='c')html=`<div class="st-wrap">${vCat(b)}</div>`;
+ if(a==='c'){app.innerHTML=`<div class="st-wrap">${vCat(b)}</div>`;bindListing();document.title=((catById(b)||{}).l||'Shop')+' | Transcendent Solar';return}
  else if(a==='p'){app.innerHTML=vProduct(b);bindProduct(b);return}
  else if(a==='cart'){app.innerHTML=vCart();bindCart();return}
  else if(a==='checkout'){app.innerHTML=vCheckout();bindCheckout();return}
  else if(a==='order')html=vOrder();
  else if(a==='codes')html=vCodes();
  else if(a==='policies')html=vPolicies();
- else if(a==='search')html=vSearch(b||'');
+ else if(a==='search'){app.innerHTML=`<div class="st-wrap">${vSearch(b||'')}</div>`;bindListing();return}
  else if(a==='account')html=vAccount();
- else html=`<div class="st-wrap">${vShop()}</div>`;
+ else{app.innerHTML=`<div class="st-wrap">${vShop()}</div>`;bindListing();document.title='Shop | Transcendent Solar';return}
  app.innerHTML=html;
  const c2=catById(b);document.title=(a==='c'&&c2?c2.l:a==='p'&&P[b]?P[b].name:'Shop')+' | Transcendent Solar';
 }

@@ -152,3 +152,4 @@ main .guide-layout aside a{padding-block:6px!important}
 main .guide-layout aside a:nth-of-type(3){display:none!important}
 .tsm-im{position:relative;overflow:hidden}.tsm-im img{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;padding:12px;box-sizing:border-box}
 [data-theme=dark] main .founder-teaser .founder-mark{background:#13233d!important;border:1px solid #2a3d5c}[data-theme=dark] main .founder-teaser .founder-mark span{color:#dfe6ef!important}
+.tsf-legal{flex-wrap:wrap;gap:6px 14px;max-width:360px}@media(max-width:760px){.tsf-legal{justify-content:center;max-width:none}}

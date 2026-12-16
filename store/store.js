@@ -63,10 +63,10 @@ const EXT={none:{l:'None',p:0,k:0},c20:{l:'Bateria Power 20 ft pair',p:37.99,k:3
 const TK={
  sizes:{450:{n:1,mi:1,l:'450W · 1 panel',name:'Transcendent Kit 450W',img:'K0'},900:{n:2,mi:1,l:'900W · 2 panels',name:'Transcendent Kit 900W',img:'K1'},1800:{n:4,mi:2,l:'1800W · 4 panels',name:'Transcendent Double Kit 1800W',img:'K2'}},
  brands:{
-  hishen:{l:'HISHEN NOVAR 450W',sku:'R1a',single:339,st:'In stock',p:{450:749,900:1199,1800:2389}},
-  rich:{l:'RICH SOLAR MEGA 450',sku:'R-RICH450',single:399.99,st:'Ships from partner',p:{450:809,900:1309,1800:2629}},
-  callsun:{l:'Callsun 450W bifacial',sku:'R3',single:359.99,st:'Special order',p:{450:769,900:1229,1800:2469}},
-  seraphim:{l:'Seraphim Sable 450W',sku:'R2',single:249,st:'Special order',p:{450:659,900:1009,1800:2029}}}};
+  hishen:{l:'HISHEN NOVAR 450W',sku:'R1a',single:339,st:'In stock',p:TS_KITP.tk.hishen},
+  rich:{l:'RICH SOLAR MEGA 450',sku:'R-RICH450',single:399.99,st:'Ships from partner',p:TS_KITP.tk.rich},
+  callsun:{l:'Callsun 450W bifacial',sku:'R3',single:359.99,st:'Special order',p:TS_KITP.tk.callsun},
+  seraphim:{l:'Seraphim Sable 450W',sku:'R2',single:249,st:'Special order',p:TS_KITP.tk.seraphim}}};
 const STAND_DELTA={dokio:0,call44:60,pf46:5,call41:-30,none:-79};
 function priceTK(o){
  const s=TK.sizes[o.size],b=TK.brands[o.brand];let price=b.p[o.size],parts=b.single*s.n+309*s.mi+79.97*s.n+29.99*s.n+(o.size==1800?49.75:0);
@@ -82,13 +82,13 @@ function priceTK(o){
  return {price:+price.toFixed(2),parts:+parts.toFixed(2),lines,name:s.name,img:(KI[s.img]||[])[0],sold:b.st};
 }
 const FLEX={
- m400:{l:'MHPOWOS 400W bifacial',n:1,w:400,price:769,parts:449+309+29.99,st:'In stock',sku:'F4'},
- z450:{l:'ZOUPW 450W PRO bifacial',n:1,w:450,price:1099,parts:599.99+309+29.99,st:'Ships in 3–7 days',sku:'F2'},
- z480:{l:'ZOUPW 480W bifacial',n:1,w:480,price:1149,parts:649.99+309+29.99,st:'Ships in 3–7 days',sku:'F3a'},
- m500:{l:'MHPOWOS 500W bifacial',n:1,w:500,price:929,parts:639.99+309+29.99,st:'Special order',sku:'F4'},
- m400x2:{l:'2 × MHPOWOS 400W (800W)',n:2,w:800,price:1239,parts:898+309+59.98,st:'In stock',sku:'F4'},
- z450x2:{l:'2 × ZOUPW 450W PRO (900W)',n:2,w:900,price:1849,parts:1199.98+309+59.98,st:'Ships in 3–7 days',sku:'F2'},
- m500x2:{l:'2 × MHPOWOS 500W (1000W, inverter tops out at 900W)',n:2,w:1000,price:1609,parts:1279.98+309+59.98,st:'Special order',sku:'F4'}};
+ m400:{l:'MHPOWOS 400W bifacial',n:1,w:400,price:TS_KITP.flex.m400,parts:449+309+29.99,st:'In stock',sku:'F4'},
+ z450:{l:'ZOUPW 450W PRO bifacial',n:1,w:450,price:TS_KITP.flex.z450,parts:599.99+309+29.99,st:'Ships in 3–7 days',sku:'F2'},
+ z480:{l:'ZOUPW 480W bifacial',n:1,w:480,price:TS_KITP.flex.z480,parts:649.99+309+29.99,st:'Ships in 3–7 days',sku:'F3a'},
+ m500:{l:'MHPOWOS 500W bifacial',n:1,w:500,price:TS_KITP.flex.m500,parts:639.99+309+29.99,st:'Special order',sku:'F4'},
+ m400x2:{l:'2 × MHPOWOS 400W (800W)',n:2,w:800,price:TS_KITP.flex.m400x2,parts:898+309+59.98,st:'In stock',sku:'F4'},
+ z450x2:{l:'2 × ZOUPW 450W PRO (900W)',n:2,w:900,price:TS_KITP.flex.z450x2,parts:1199.98+309+59.98,st:'Ships in 3–7 days',sku:'F2'},
+ m500x2:{l:'2 × MHPOWOS 500W (1000W, inverter tops out at 900W)',n:2,w:1000,price:TS_KITP.flex.m500x2,parts:1279.98+309+59.98,st:'Special order',sku:'F4'}};
 const FLEX_STAND={none:0,dokio:79,call44:139,pf46:84,call41:49};
 function priceFlex(o){
  const f=FLEX[o.panel];let price=f.price,parts=f.parts;const lines=[f.l+` (${f.st.toLowerCase()})`];
@@ -331,8 +331,9 @@ function vOrder(){let o;try{o=JSON.parse(MEM.getItem('ts-last-order'))}catch(e){
  <tr class="sub first"><td colspan="3">Subtotal</td><td>${money(t.sub)}</td></tr>${t.fee?`<tr class="sub"><td colspan="3">Packing &amp; handling</td><td>${money(t.fee)}</td></tr>`:''}${t.disc?`<tr class="sub"><td colspan="3">Discount ${esc(o.code)}</td><td>−${money(t.disc)}</td></tr>`:''}<tr class="sub"><td colspan="3">Delivery · ${o.ship.ship==='ship'?'Ship to '+o.ship.state:o.ship.ship==='local'?'MD local delivery':'Pickup, Glen Burnie'}</td><td>${money(t.shipCost||0)}</td></tr><tr class="sub"><td colspan="3">Estimated arrival</td><td>${t.eta||''}</td></tr><tr class="sub"><td colspan="3">Sales tax${o.ship.state==='Maryland'?' (MD 6% on non-solar items)':''}</td><td>${money(t.tax)}</td></tr><tr class="itot"><td colspan="3"><b>Total authorized</b></td><td><b>${money(t.total)}</b></td></tr></table>
  <p style="color:#586572;margin-top:14px">Setup and safety guidance ships with every kit. Plug-in kits: follow your state rules and utility notice requirements.</p></div></div>`}
 function vCodes(){return `<div class="st-wrap"><p class="eyebrow">Owner preview</p><h1 class="st-h1">Discount codes loaded</h1><p class="st-lead">These come from <b>store/discount-codes.csv</b>. Edit the spreadsheet and the store picks up the changes. Only one code per order, and every code has a dollar cap.</p><div class="tscroll"><table class="st-table"><tr><th>Code</th><th>Discount</th><th>Max</th><th>Min order</th><th>Who</th><th>Active</th><th>Notes</th></tr>${CODES.map(c=>`<tr><td><b>${esc(c.code)}</b></td><td>${c.amount}%</td><td>${money0(c.max_discount)}</td><td>${+c.min_purchase?money0(c.min_purchase):'—'}</td><td>${esc(c.who)}</td><td>${c.active}</td><td>${esc(c.notes)}</td></tr>`).join('')}</table></div></div>`}
-function vPolicies(){return `<div class="st-wrap"><h1 class="st-h1">Shipping, returns &amp; safety</h1><div class="specs"><h3>Shipping</h3><p>We ship to states that allow plug-in solar, plus Maryland local delivery and Glen Burnie pickup. Off-grid kits and batteries can ship more widely.</p><h3>Payment</h3><p>Your card is authorized at checkout and captured after a quick stock check.</p><h3>Returns &amp; warranty</h3><p>Final return window and manufacturer warranty terms are posted at launch.</p><h3>Safety</h3><p>Every kit ships with setup and safety guidance. Whole-home meters install inside the breaker panel; we recommend a licensed electrician for that step.</p></div></div>`}
-function vLegal(k){const T={privacy:'Privacy Policy',terms:'Terms of Use'}[k];return `<div class="st-wrap"><div class="crumbs"><a href="index.html">Home</a> / ${T}</div><h1 class="st-h1">${T}</h1><div class="specs legal-doc" id="legal-${k}"><p class="note">Transcendent Solar LLC · Glen Burnie, Maryland · info@transcendent.solar</p><p><b>Adopted document goes here.</b> This page is reserved for the ${T} Dustin adopted. It will show the final text, its effective date and a printable copy once the file is added.</p></div></div>`}
+function polNav(cur){return `<div class="pol-nav" role="navigation" aria-label="Store policies">${(window.TS_POLICIES||[]).map(d=>`<a href="#/${d.id}"${d.id===cur?' aria-current="page"':''}>${d.t}</a>`).join('')}</div>`}
+function vPolicies(){return `<div class="st-wrap"><div class="crumbs"><a href="index.html">Home</a> / Store policies</div><h1 class="st-h1">Store policies</h1><p class="pol-status">${window.TS_POLICIES_STATUS||''}</p>${polNav('')}<div class="specs legal-doc"><h3>Safety &amp; setup</h3><p>Every kit ships with setup and safety guidance. Whole-home meters install inside the breaker panel; we recommend a licensed electrician for that step.</p><p class="note">Transcendent Solar LLC · Glen Burnie, Maryland · <a href="mailto:info@transcendent.solar">info@transcendent.solar</a></p></div></div>`}
+function vLegal(k){const d=(window.TS_POLICIES||[]).find(x=>x.id===k);if(!d)return vPolicies();return `<div class="st-wrap"><div class="crumbs"><a href="index.html">Home</a> / <a href="#/policies">Store policies</a> / ${d.t}</div><h1 class="st-h1">${d.t}</h1><p class="pol-status">${window.TS_POLICIES_STATUS||''}</p>${polNav(k)}<div class="specs legal-doc" id="legal-${k}">${d.h}<p class="note">Transcendent Solar LLC · Glen Burnie, Maryland · <a href="mailto:info@transcendent.solar">info@transcendent.solar</a></p></div><p><button class="btn ghost" onclick="print()">Print this page</button></p></div>`}
 function vSearch(q){FS.q=q;FS.cats.clear();return vListing(catHead(null))}
 function vAccount(sec){let o;try{o=JSON.parse(MEM.getItem('ts-last-order'))}catch(e){}sec=sec||'dashboard';
  const M=[['dashboard','Dashboard'],['orders','Orders'],['addresses','Addresses'],['payment','Payment methods'],['details','Account details'],['discounts','Discounts &amp; verification']];
@@ -355,7 +356,7 @@ function route(){
  else if(a==='order')html=vOrder();
  else if(a==='codes')html=vCodes();
  else if(a==='policies')html=vPolicies();
- else if(a==='privacy'||a==='terms')html=vLegal(a);
+ else if((window.TS_POLICIES||[]).some(d=>d.id===a))html=vLegal(a);
  else if(a==='search'){app.innerHTML=`<div class="st-wrap">${vSearch(b||'')}</div>`;bindListing();return}
  else if(a==='account')html=vAccount(b);
  else{app.innerHTML=`<div class="st-wrap">${vShop()}</div>`;bindListing();document.title='Shop | Transcendent Solar';return}

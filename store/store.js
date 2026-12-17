@@ -39,12 +39,12 @@ function stack(o){return KIT+(o.panel?'FX-'+o.panel:'TK-'+o.brand+'-'+o.size+(o.
 ['F4'].forEach(k=>P[k]&&(P[k].imgs=[...P[k].imgs,...LIFE_M]));['F12','F2','F3a'].forEach(k=>P[k]&&(P[k].imgs=[...P[k].imgs,...LIFE_Z]));
 const portableScenes=[LIFE+'solar-anywhere-camping-v2.webp',LIFE+'solar-anywhere-duck-blind-v1.webp'];
 const zPortable=sku=>P[sku]?.cat==='panels-fold'&&P[sku].name.startsWith('ZOUPW ');
-function addScenes(list,scenes){for(const src of scenes)if(!list.includes(src))list.push(src)}
-for(const p of Object.values(P)){
- if(zPortable(p.sku))addScenes(p.imgs,portableScenes);
- if(p.name.startsWith('Renogy ')&&/\bKit\b/.test(p.name))addScenes(p.imgs,[LIFE+'solar-anywhere-woodland-v4.webp']);
+function galleryFor(sku,photos){
+ const scenes=zPortable(sku)?portableScenes:['F-REN220','F-REN400'].includes(sku)?[LIFE+'solar-anywhere-woodland-v4.webp']:[];
+ return [...new Set([photos[0],...scenes,...photos.slice(1)])];
 }
 function sceneCaption(src){
+ if(src.includes('solar-anywhere-'))return 'Outdoor example only. See the product details for included equipment.';
  if(src.includes('camping.webp'))return 'Camping example. The portable power station is not included in the Flex Kit.'
  if(src.includes('backyard.webp'))return 'Backyard example with two panels. Your selected kit determines the panel count.'
  if(src.includes('lakefront.webp'))return 'Lakefront example with four panels. See the selected kit for included equipment.'
@@ -134,10 +134,22 @@ function priceFlex(o){
 }
 const SA_BAT={'EF-D3P':{l:'EcoFlow DELTA 3 Plus',ok:['m400','z400','m500']},'B3A':{l:'Anker SOLIX C1000 Gen 2',ok:['m400','z400','m500']},'B-J-RC2000':{l:'Jackery HomePower 2000 Plus v2 Red Cross',ok:['m400','z400','m500','m400x2']},'B1A':{l:'Jackery Explorer 1000 v2',ok:['z230']},'B1B':{l:'Jackery Explorer 1500 v2',ok:['z230','z230x2']},'B1C':{l:'Jackery Explorer 2000 v2',ok:['z230','z230x2']}};
 const SA_PAN={m400:{l:'MHPOWOS 400W folding',p:449,sku:'F4'},z400:{l:'ZOUPW 400W folding',p:529.99,sku:'F12'},m500:{l:'MHPOWOS 500W folding',p:639.99,sku:'F4'},z230:{l:'ZOUPW 230W folding',p:259.99,sku:'F1'},z230x2:{l:'2 × ZOUPW 230W folding',p:519.98,sku:'F1'},m400x2:{l:'2 × MHPOWOS 400W folding',p:898,sku:'F4'}};
+// Single-panel choices only. Keep the original default for each station.
+for(const [id,sku,label] of [
+ ['r220','F-REN220','Renogy 220W suitcase'],['r400','F-REN400','Renogy 400W suitcase'],
+ ['z180','F-Z180','ZOUPW 180W folding'],['z350','F9','ZOUPW 350W folding'],
+ ['z450','F2','ZOUPW 450W PRO folding'],['z480','F3a','ZOUPW 480W folding']
+])SA_PAN[id]={sku,l:label,p:P[sku].price};
+SA_BAT['EF-D3P'].ok.push('r220','r400','z180','z230','z350','z450','z480');
+SA_BAT.B3A.ok.push('r400','z350','z450','z480');
+for(const key of ['B1B','B1C'])SA_BAT[key].ok.push('z180');
+function stationCable(bat){
+ return bat==='EF-D3P'||bat==='B3A'?'Solar to XT60i adapter cable':'Solar to DC8020 adapter cable';
+}
 function priceSA(o){
  const b=SA_BAT[o.bat],pn=SA_PAN[o.panel];const bp=P[o.bat].price;let parts=bp+pn.p;
  let price=Math.floor(parts*0.97/10)*10+9; if(price>=parts)price=Math.floor(parts)-10;
- const lines=[b.l,pn.l+' panel with carry bag','MC4-to-station adapter cable'];
+ const lines=[b.l,pn.l+' panel',stationCable(o.bat)];
  if(o.ext!=='none'){price+=EXT[o.ext].k;parts+=EXT[o.ext].p;lines.push(EXT[o.ext].l+' extension')}
  return {price,parts:+parts.toFixed(2),lines,name:`Solar Anywhere Kit · ${b.l.replace('EcoFlow ','').replace('Jackery ','').replace('Anker SOLIX ','')}`,img:img(o.bat),img2:img(pn.sku),sold:'In stock'};
 }
@@ -322,7 +334,7 @@ function kitPage(type,arg){
   r=priceFlex(o);title='Flex Kit';crumb=`<a href="#/c/kits-flex">Flex Kits</a>`;const f=FLEX[o.panel];
   const ul=o.micro==='ultra',mt=!!monitoring(o),lf=f.sku==='F4'?LIFE_M:LIFE_Z;
   gal=[stack(o),o.panel==='m400'?LIFE+'camping.webp':'',img(f.sku),img(f.sku,1),...lf,img(f.sku,2),img(inverterSKU[o.micro]),mt?(o.meter==='sh'?ADD_SHELLY:ADD_APM):''];
-  if(zPortable(f.sku))addScenes(gal,portableScenes);
+  gal=galleryFor(f.sku,gal);
   opts=`<div class="opt"><label>Foldable panel wattage</label>${sel('panel',Object.entries(FLEX).map(([k,v])=>[k,`${v.l} · ${money0(v.price+TS_KITP.ap)} with APmeter · ${v.st}`]),o.panel)}</div>
   <div class="opt"><label>Stand</label>${sel('stand',[['none','None (panels have kickstands)'],...['dokio','call44','pf46','call41'].map(k=>[k,`${STAND[k].l} (+${money0(FLEX_STAND[k]*f.n)})`])],o.stand)}</div>
   ${inverterMenu(o)}
@@ -338,12 +350,12 @@ function kitPage(type,arg){
   r=priceSA(o);title='Solar Anywhere Kit';crumb=`<a href="#/c/kits-anywhere">Solar Anywhere Kits</a>`;
   const ps=SA_PAN[o.panel].sku,lf=ps==='F4'?LIFE_M:ps==='F12'?LIFE_Z:[];
   gal=[img(o.bat),img(ps),...lf,img(o.bat,1),img(ps,1),img(o.bat,2)];
-  if(zPortable(ps))addScenes(gal,portableScenes);
+  gal=galleryFor(ps,gal);
   opts=`<div class="opt"><label>Power station</label>${chips('bat',Object.entries(SA_BAT).map(([k,v])=>[k,v.l,money0(P[k].price)]),o.bat)}</div>
-  <div class="opt"><label>Folding panel</label>${chips('panel',Object.entries(SA_PAN).map(([k,v])=>[k,v.l,money0(v.p)]),o.panel,Object.keys(SA_PAN).filter(k=>!SA_BAT[o.bat].ok.includes(k)))}<div class="hint">Grayed-out panels exceed this station's solar input.</div></div>
+  <div class="opt"><label>Folding panel</label>${chips('panel',SA_BAT[o.bat].ok.map(k=>[k,SA_PAN[k].l,money(SA_PAN[k].p)]),o.panel)}<div class="hint">Panel options vary by station. Check the panel’s cold-weather voltage against the station limit before use.</div></div>
   <div class="opt"><label>Extra extension cable</label>${sel('ext',Object.entries(EXT).map(([k,v])=>[k,v.l+(v.k?` (+${money0(v.k)})`:'')]),o.ext)}</div>`;
   const pn=SA_PAN[o.panel],two=/^2 × /.test(pn.l);
-  specs=inc([[1,SA_BAT[o.bat].l,'Portable power station.'],[two?2:1,pn.l.replace(/^2 × /,'')+' panel','Foldable panel with carry bag and kickstands.'],[1,'MC4-to-station adapter cable','Connects the panel to the station solar input.'],...(o.ext!=='none'?[[1,EXT[o.ext].l+' extension',D_CAB]]:[])])+hl(['Matched to the station\'s solar input limit','Take it camping, tailgating, to the beach or use it for home backup','No grid connection involved'])+`<p class="note">Off-grid kit: no grid connection or permit is involved.</p>`;
+  specs=inc([[1,SA_BAT[o.bat].l,'Portable power station.'],[two?2:1,pn.l.replace(/^2 × /,'')+' panel','Portable folding solar panel.'],[1,stationCable(o.bat),'Connects the panel to the station solar input.'],...(o.ext!=='none'?[[1,EXT[o.ext].l+' extension',D_CAB]]:[])])+hl(['Charging speed depends on sunlight and the station input limit','Take it camping, tailgating, to the beach or use it for home backup','No grid connection involved'])+`<p class="note">Off-grid kit: no grid connection or permit is involved.</p>`;
  }
  gal=gal.filter(Boolean);
  const hold=previewInv(o)?'Preview only. Compatibility and kit pricing pending.':type==='transcendent'&&o.size==='1800'&&o.micro==='ez1'?(o.count==='1'?'Single-inverter configuration and price pending review.':!o.count?'Choose the inverter quantity.':!['2m','4m'].includes(o.par)?'Choose one parallel cable to continue.':''):'';
@@ -370,7 +382,7 @@ function vProduct(sku){const p=P[sku];if(!p)return vShop();const c=catById(p.cat
  const st=p.status==='preview'?'<span class="pill soon">Preview</span>':p.status==='soon'?'<span class="pill soon">Coming soon</span>':p.status==='quote'?'<span class="pill part">Quote</span>':'<span class="pill">In stock</span>';
  const can=p.price&&p.status==='ok';
  let rel=(G[p.cat]||[]).filter(s=>s!==sku).slice(0,4).map(card).join('');
- return `<div class="st-wrap"><div class="crumbs"><a href="index.html">Home</a> / <a href="#/shop">Shop</a> / <a href="#/c/${p.cat}">${c?c.l:''}</a></div><div class="pdp">${galHTML(p.imgs)}
+ return `<div class="st-wrap"><div class="crumbs"><a href="index.html">Home</a> / <a href="#/shop">Shop</a> / <a href="#/c/${p.cat}">${c?c.l:''}</a></div><div class="pdp">${galHTML(galleryFor(sku,p.imgs))}
  <div class="buy">${st}<h1>${esc(p.name)}</h1>${p.price?`<div class="bigprice">${money(p.price)}</div>`:`<div class="note">${p.status==='quote'?'Tell us the quantity and we will quote pallet pricing.':p.status==='preview'?'Off-grid storage':'Price posted at launch.'}</div>`}
  ${TSUI.summary(p)}
  ${p.status==="preview"?`<p class="note">Preview only. Pricing and availability pending.</p>`:can?`<div class="qty"><label for="q">Qty</label><input id="q" type="number" min="1" value="1"></div><button class="btn wide" id="addp">Add to cart</button>`:`<button class="btn wide ghost" id="notify" style="margin-top:14px">${p.status==='quote'?'Request a quote':'Notify me when available'}</button>`}

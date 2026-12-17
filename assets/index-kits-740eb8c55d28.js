@@ -380,6 +380,8 @@ function tsCatalogAnswer(q){
  if(/\b(start|begin|beginner|new to)\b/.test(t))return tag+"Start with Plug-In Solar 101, then check your state on the State Rules & Map tool, and use the Solar Savings Estimator to size a kit. This guide cannot approve an installation.";
  const isMango=/mango|powere|home backup|240v|solar move|big battery|generator kit|gateway|msocket|mpanel|pipv|s pro/.test(t);
  const tail=" Sold by Transcendent Solar, an Authorized Mango Power Reseller. Availability is confirmed before your card is charged.";
+  const named=/\bm1\b(?!-lite)|\bmpb01us1n066\b/.test(t)||(/1200\s*w|1[,.]2\s*kw/.test(t)&&/gateway/.test(t)&&!/without|no gateway|lite only/.test(t));
+  if(named){const p=TS_MANGO.find(x=>x.sku==="MPB01US1N066");return tag+p.name+": "+$(p.price)+"."+tail}
  if(isMango){
   const dis=pick(TS_MANGO_DISCONTINUED),act=pick(TS_MANGO);
   const line=p=>`${p.name}: ${$(p.price)}${p.availabilityNotice?` (${p.availabilityNotice})`:""}`;

@@ -11,7 +11,7 @@
  const K=`<div class="section-heading"><div><p class="eyebrow">THE TRANSCENDENT COLLECTION</p><h2>Start with a complete kit.</h2><p class="section-sub">Three ways in. Pick the setup that fits your space, then add stands, meters and batteries as you grow.</p></div><a href="store.html#/shop" class="text-link">Shop everything →</a></div>
 <div class="tsk-grid">
 <a class="tsk" href="store.html#/c/kits-transcendent"><div class="tsk-im"><img src="store/img/kit/TK-hishen-900.webp" alt="Transcendent Kit 900W: two rigid panels, stands, EZ1-LV microinverter and cables" loading="lazy"></div><div class="tsk-bd"><span class="tsk-tag">Ready to plug in</span><h3>Transcendent Kits</h3><p>450W, 900W or 1800W. Rigid panels, DOKIO stands, APsystems EZ1-LV and cables.</p><div class="tsk-ft"><span>From <b data-kp="tk">$749</b></span><span class="tsk-go">Shop kits →</span></div></div></a>
-<a class="tsk" href="store.html#/c/kits-mango"><div class="tsk-im"><img src="store/img/M1-1.webp" alt="Mango Power plug-in solar kit" loading="lazy"></div><div class="tsk-bd"><span class="tsk-tag">Authorized reseller</span><h3>Mango Power Kits</h3><p>Mango Power S 1200W with Zero-Export Gateway, plus the S Pro 5kW microinverter set.</p><div class="tsk-ft"><span>From <b data-kp="mango">$2,499</b></span><span class="tsk-go">Shop Mango →</span></div></div></a>
+<a class="tsk" href="store.html#/c/kits-mango"><div class="tsk-im"><img src="store/img/M1-1.webp" alt="Mango Power plug-in solar kit" loading="lazy"></div><div class="tsk-bd"><span class="tsk-tag">Authorized reseller</span><h3>Mango Power Kits</h3><p>Mango Power S 1200W with Zero-Export Gateway, plus the S Pro 5kW microinverter set.</p><div class="tsk-ft"><span>From <b data-kp="mango">$2,688</b></span><span class="tsk-go">Shop Mango →</span></div></div></a>
 <a class="tsk" href="store.html#/c/kits-flex"><div class="tsk-im"><img src="store/img/kit/FX-m400.webp" alt="Flex Kit: foldable panel with EZ1-LV microinverter and cables" loading="lazy"></div><div class="tsk-bd"><span class="tsk-tag">Build your kit</span><h3>Flex Kits</h3><p>400W to 1000W foldable panels for patios, RVs and renters. Set up, pack up, take it along.</p><div class="tsk-ft"><span>From <b data-kp="flex">$769</b></span><span class="tsk-go">Shop Flex →</span></div></div></a></div>
 <div class="tsk-more"><span>Also shop</span><a href="store.html#/c/kits-anywhere">Solar Anywhere kits</a><a href="store.html#/c/panels-rigid">Panels</a><a href="store.html#/c/batteries">Batteries &amp; power stations</a><a href="store.html#/c/micro">Microinverters</a><a href="store.html#/c/stands">Stands</a></div>`;
  const MER=[['G7-NAVY','Transcendent koozie','$6.99'],['G1b','Campfire coffee mug','$19.99'],['G2N','Blue snapback hat','$34.99'],['G3-M','Men’s Sport-Tek zip jacket','$79.99']].map(([k,n,p])=>`<a class="tsm" href="store.html#/c/merch"><div class="tsm-im"><img src="store/img/${k}-1.webp" alt="${n}" loading="lazy"></div><div class="tsm-bd"><h3>${n}</h3><span>${p}</span></div></a>`).join('');
@@ -42,11 +42,11 @@
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.querySelector('.acct-menu');if(m)m.classList.remove('on')}});addEventListener('hashchange',()=>{const m=document.querySelector('.acct-menu');if(m)m.classList.remove('on')})})();
 ;(function(){/* Homepage kit "From" prices: read live from the store's price files */
  const base=document.querySelector('script[data-store="1"]')?'':'';
- const need=[];if(!window.TS_KITP)need.push('store/kit-prices.js?v=1');if(!window.TS_PRODUCTS)need.push('store/data.js?v=7');
+ const need=[];if(!window.TS_KITP)need.push('store/kit-prices.js?v=2');if(!window.TS_PRODUCTS)need.push('store/data.js?v=9');
  const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
  function fill(){if(!window.TS_KITP||!window.TS_PRODUCTS)return;const K=TS_KITP;
   const v={tk:K.tk.hishen[450],flex:Math.min(...Object.values(K.flex)),
-   mango:Math.min(...Object.values(TS_PRODUCTS).filter(p=>p.cat==='kits-mango'&&p.status==='ok').map(p=>p.price))};
+   mango:K.mangoFrom(TS_PRODUCTS)};
   document.querySelectorAll('[data-kp]').forEach(b=>{const x=v[b.dataset.kp];if(isFinite(x)&&b.textContent!==fmt(x))b.textContent=fmt(x)})}
  let left=need.length;need.forEach(u=>{const s=document.createElement('script');s.src=base+u;s.onload=()=>{if(--left===0)fill()};document.head.appendChild(s)});
  if(!need.length)fill();

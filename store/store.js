@@ -15,10 +15,44 @@ const TKIMG=(b,sz,m)=>`${KIT}TK-${b}-${sz}${m?'-m':''}.webp`;
 const FXIMG=(k,m)=>`${KIT}FX-${k}${m?'-m':''}.webp`;
 const LIFE_M=['life_96','life_36'].map(x=>LIFE+x+'.webp'),LIFE_Z=['life_103','life_104','life_101','life_99','life_111','life_107','life_132'].map(x=>LIFE+x+'.webp');
 const ADD_APM=KIT+'addon-apmeter.webp',ADD_SHELLY=KIT+'addon-shelly.webp';
-if(KI){KI.K0=[TKIMG('hishen',450),...(KI.K0||[]).slice(1)];KI.K1=[TKIMG('hishen',900),...(KI.K1||[]).slice(1)];KI.K2=[TKIMG('hishen',1800),...(KI.K2||[]).slice(1)];}
+for(const sku of ['M1','M1-LITE']) P[sku].imgs.splice(1,0,LIFE+'lakefront.webp');
+const defaultStack=(b,w)=>KIT+'TK-'+b+'-'+w+'-ap.webp';
+for(const [k,w] of [['K0',450],['K1',900],['K2',1800]])KI[k]=[defaultStack('hishen',w),...(KI[k]||[]).slice(1)];
+const inverterSKU={ez1:'P1',ultra:'P4',stream:'P3',h420:'P5-420',h500:'P5-500'};
+const previewInv=o=>['stream','h420','h500'].includes(o.micro);
+function inverterMenu(o){
+ const choices=[['ez1','APsystems EZ1-LV (standard)'],['ultra','EcoFlow STREAM Ultra · 1.92 kWh battery']];
+ const note=previewInv(o)?'Preview only. Kit compatibility, quantity and price are pending.':o.micro==='ultra'?'STREAM Ultra replaces the EZ1-LV and APmeter. The total reflects this change.':'The standard kit includes one APmeter.';
+ return '<div class="opt"><label>Inverter</label>'+sel('micro',choices,o.micro)+'<div class="hint">'+note+'</div></div>';
+}
+function meterOption(o){
+ const ultra=o.micro!=='ez1';
+ return '<div class="opt"><label for="monitor">Whole-home monitoring</label>'+sel('meter', ultra?[['no','No meter'],['sh','Shelly Pro 3EM (+$149)']]:[['ap','APsystems APmeter 200A (default, $87 in total)'],['sh','Shelly Pro 3EM (+$62 vs. APmeter)']],o.meter).replace('<select','<select id="monitor"')+'<div class="hint">Panel monitoring is separate from inverter control. We recommend a licensed electrician for meter installation.</div></div>';
+}
+function normalizeKit(o){
+ if(o.micro!=='ez1'){if(o.meter!=='sh')o.meter='no'}else if(o.meter!=='sh')o.meter='ap';
+ if(o.size!=='1800'||o.micro!=='ez1'){delete o.count;delete o.par}
+ else if(o.count!=='2')delete o.par;
+}
+function monitoring(o){return o.meter==='sh'?TS_KITP.shelly:o.micro!=='ez1'?0:TS_KITP.ap}
+function stack(o){return KIT+(o.panel?'FX-'+o.panel:'TK-'+o.brand+'-'+o.size+(o.count==='2'?'-dual':''))+'-'+(o.micro==='ez1'?'':o.micro+'-')+o.meter+'.webp'}
 ['F4'].forEach(k=>P[k]&&(P[k].imgs=[...P[k].imgs,...LIFE_M]));['F12','F2','F3a'].forEach(k=>P[k]&&(P[k].imgs=[...P[k].imgs,...LIFE_Z]));
-function galHTML(g){g=[...new Set(g.filter(Boolean))];return `<div class="gal" data-n="${g.length}"><div class="main"><img id="gmain" src="${g[0]}" alt="" draggable="false">${g.length>1?`<button type="button" class="gnav prev" aria-label="Previous photo">&#8249;</button><button type="button" class="gnav next" aria-label="Next photo">&#8250;</button><span class="gcount">1 / ${g.length}</span>`:''}</div><div class="thumbs">${g.map((x,i)=>`<img src="${x}" data-i="${i}" class="${i?'':'on'}" alt="" loading="lazy">`).join('')}</div></div>`}
-function inc(items){return `<h3>What's included</h3><ul class="incl">${items.map(([q,t,d])=>`<li><b>${q} × ${esc(t)}</b>${d?`<span>${esc(d)}</span>`:''}</li>`).join('')}</ul>`}
+const portableScenes=[LIFE+'solar-anywhere-camping-v2.webp',LIFE+'solar-anywhere-duck-blind-v1.webp'];
+const zPortable=sku=>P[sku]?.cat==='panels-fold'&&P[sku].name.startsWith('ZOUPW ');
+function addScenes(list,scenes){for(const src of scenes)if(!list.includes(src))list.push(src)}
+for(const p of Object.values(P)){
+ if(zPortable(p.sku))addScenes(p.imgs,portableScenes);
+ if(p.name.startsWith('Renogy ')&&/\bKit\b/.test(p.name))addScenes(p.imgs,[LIFE+'solar-anywhere-woodland-v4.webp']);
+}
+function sceneCaption(src){
+ if(src.includes('camping.webp'))return 'Camping example. The portable power station is not included in the Flex Kit.'
+ if(src.includes('backyard.webp'))return 'Backyard example with two panels. Your selected kit determines the panel count.'
+ if(src.includes('lakefront.webp'))return 'Lakefront example with four panels. See the selected kit for included equipment.'
+ if(/-(ap|sh)\.webp/.test(src))return 'Illustrative layout. Each panel includes a 3 ft MC4 pair. Cable photos are not to scale.'
+ return ''
+}
+function galHTML(g){g=[...new Set(g.filter(Boolean))];return `<div class="gal" data-n="${g.length}"><div class="main"><img id="gmain" src="${g[0]}" alt="" draggable="false">${g.length>1?`<button type="button" class="gnav prev" aria-label="Previous photo">&#8249;</button><button type="button" class="gnav next" aria-label="Next photo">&#8250;</button><span class="gcount">1 / ${g.length}</span>`:''}</div><p class="note" id="scene-note" aria-live="polite">${sceneCaption(g[0])}</p><div class="thumbs">${g.map((x,i)=>`<img src="${x}" data-i="${i}" class="${i?'':'on'}" alt="" loading="lazy">`).join('')}</div></div>`}
+function inc(items){return `<h3>What's included</h3><ul class="incl">${items.map(([q,t,d])=>`<li><b>${q==="–"?"":q+" × "}${esc(t)}</b>${d?`<span>${esc(d)}</span>`:''}</li>`).join('')}</ul>`}
 function hl(items){return `<h3>Key highlights</h3><ul class="hl">${items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`}
 const D_EZ1=['APsystems EZ1-LV microinverter','900 VA output, 2 MPPT inputs, plugs into a standard 120V outlet. Wi-Fi/Bluetooth monitoring in the AP EasyPower app.'];
 const D_APM=['APmeter 200A whole-home meter','200A split-phase CTs, Wi-Fi, works with the AP EasyPower app. 2-year warranty. Installs in the breaker panel.'];
@@ -61,23 +95,22 @@ function buildNav(){
 const STAND={dokio:{l:'DOKIO adjustable stand set (2 stands)',p:79.97},call44:{l:'Callsun 44 in tilt mount',p:139.99},pf46:{l:'PFCTART 46 in tilt mount (2 sets)',p:84.99},call41:{l:'Callsun 41 in adjustable mount',p:49.99},none:{l:'No stand (I have my own)',p:0}};
 const EXT={none:{l:'None',p:0,k:0},c20:{l:'Bateria Power 20 ft pair',p:37.99,k:37},c30:{l:'Bateria Power 30 ft pair',p:39.99,k:39},c40:{l:'Bateria Power 40 ft pair',p:69.99,k:69}};
 const TK={
- sizes:{450:{n:1,mi:1,l:'450W · 1 panel',name:'Transcendent Kit 450W',img:'K0'},900:{n:2,mi:1,l:'900W · 2 panels',name:'Transcendent Kit 900W',img:'K1'},1800:{n:4,mi:2,l:'1800W · 4 panels',name:'Transcendent Double Kit 1800W',img:'K2'}},
+ sizes:{450:{n:1,mi:1,l:'450W · 1 panel',name:'Transcendent Kit 450W',img:'K0'},900:{n:2,mi:1,l:'900W · 2 panels',name:'Transcendent Kit 900W',img:'K1'},1800:{n:4,mi:2,l:'1800W · 4 panels',name:'Transcendent Solar 1800 Watt Kit',img:'K2'}},
  brands:{
   hishen:{l:'HISHEN NOVAR 450W',sku:'R1a',single:339,st:'In stock',p:TS_KITP.tk.hishen},
-  rich:{l:'RICH SOLAR MEGA 450',sku:'R-RICH450',single:399.99,st:'Ships from partner',p:TS_KITP.tk.rich},
   callsun:{l:'Callsun 450W bifacial',sku:'R3',single:359.99,st:'Special order',p:TS_KITP.tk.callsun},
   seraphim:{l:'Seraphim Sable 450W',sku:'R2',single:249,st:'Special order',p:TS_KITP.tk.seraphim}}};
 const STAND_DELTA={dokio:0,call44:60,pf46:5,call41:-30,none:-79};
 function priceTK(o){
- const s=TK.sizes[o.size],b=TK.brands[o.brand];let price=b.p[o.size],parts=b.single*s.n+309*s.mi+79.97*s.n+29.99*s.n+(o.size==1800?49.75:0);
+ const s={...TK.sizes[o.size],mi:o.size==='1800'&&(o.count==='2'||o.micro==='ultra')?2:1},b=TK.brands[o.brand];let price=b.p[o.size],parts=b.single*s.n+309*s.mi+79.97*s.n+29.99*s.n+(o.size==1800?49.75:0);
  const lines=[`${s.n} × ${b.l} (${b.st.toLowerCase()})`];
  price+=STAND_DELTA[o.stand]*s.n;parts+=(STAND[o.stand].p-79.97)*s.n;
  lines.push(o.stand==='none'?'No stand':o.stand==='dokio'?`${s.n} × DOKIO adjustable stand set (2 stands each, ${s.n*2} stands total)`:`${s.n} × ${STAND[o.stand].l}`);
  if(o.micro==='ultra'){const d=s.mi===2?829:1190;price+=d;parts+=1499-309*s.mi-(s.mi===2?49.75:0);lines.push('EcoFlow STREAM Ultra 1.92 kWh battery inverter (replaces EZ1-LV)')}
  else lines.push(`${s.mi} × APsystems EZ1-LV microinverter`+(s.mi===2?` + ${o.par==='4m'?'4 m':'2 m'} parallel cable`:''));
  if(o.micro!=='ultra'&&s.mi===2&&o.par==='4m'){price+=12;parts+=12.99}
- if(o.meter==='yes'){if(o.micro==='ultra'){price+=149;parts+=154.99;lines.push('Shelly Pro 3EM whole-home meter')}else{price+=87;parts+=89;lines.push('APmeter 200A whole-home meter')}}
- lines.push(`${s.n} × solar cable pair`);
+ if(monitoring(o)){price+=monitoring(o);parts+=o.meter==='sh'?154.99:89;lines.push(o.meter==='sh'?'Shelly Pro 3EM whole-home meter':'APsystems APmeter 200A whole-home meter')}
+ lines.push(`${s.n} × 3 ft MC4 solar cable pair`);
  if(o.ext!=='none'){price+=EXT[o.ext].k;parts+=EXT[o.ext].p;lines.push(EXT[o.ext].l+' extension')}
  return {price:+price.toFixed(2),parts:+parts.toFixed(2),lines,name:s.name,img:(KI[s.img]||[])[0],sold:b.st};
 }
@@ -94,8 +127,8 @@ function priceFlex(o){
  const f=FLEX[o.panel];let price=f.price,parts=f.parts;const lines=[f.l+` (${f.st.toLowerCase()})`];
  if(o.stand!=='none'){price+=FLEX_STAND[o.stand]*f.n;parts+=STAND[o.stand].p*f.n;lines.push(o.stand==='dokio'?`${f.n} × DOKIO adjustable stand set (2 stands each)`:`${f.n} × ${STAND[o.stand].l}`)}else lines.push('Built-in kickstands (no extra stand)');
  if(o.micro==='ultra'){price+=1190;parts+=1190;lines.push('EcoFlow STREAM Ultra 1.92 kWh battery inverter (replaces EZ1-LV)')}else lines.push('APsystems EZ1-LV microinverter');
- if(o.meter==='yes'){if(o.micro==='ultra'){price+=149;parts+=154.99;lines.push('Shelly Pro 3EM whole-home meter')}else{price+=87;parts+=89;lines.push('APmeter 200A whole-home meter')}}
- lines.push(`${f.n} × solar cable pair`);
+ if(monitoring(o)){price+=monitoring(o);parts+=o.meter==='sh'?154.99:89;lines.push(o.meter==='sh'?'Shelly Pro 3EM whole-home meter':'APsystems APmeter 200A whole-home meter')}
+ lines.push(`${f.n} × 3 ft MC4 solar cable pair`);
  if(o.ext!=='none'){price+=EXT[o.ext].k;parts+=EXT[o.ext].p;lines.push(EXT[o.ext].l+' extension')}
  return {price:+price.toFixed(2),parts:+parts.toFixed(2),lines,name:`Flex Kit ${f.w}W`,img:img(f.sku),sold:f.st};
 }
@@ -120,7 +153,7 @@ function totals(c,code,ship){
  c=c||cart.get();let sub=0,elig=0,kits=0,taxable=0;
  c.forEach(l=>{const t=l.price*l.qty;sub+=t;if(l.coupon)elig+=t;if(l.kit)kits+=l.qty;if(l.taxable)taxable+=t});
  let disc=0,cinfo=null;
- if(code){cinfo=CODES.find(x=>x.code.toUpperCase()===code.toUpperCase()&&x.active==='yes');if(cinfo){const mn=+(cinfo.min_purchase||0);if(mn&&sub<mn){cinfo=Object.assign({},cinfo,{short:mn-sub})}else{disc=Math.min(elig*(+cinfo.amount)/100,+cinfo.max_discount);disc=Math.round(disc*100)/100}}}
+ if(code){cinfo=CODES.find(x=>x.code.toUpperCase()===code.toUpperCase()&&x.active==='yes');if(cinfo){const mn=+(cinfo.min_purchase||0);if(mn&&elig<mn){cinfo=Object.assign({},cinfo,{short:mn-elig})}else{disc=Math.min(elig*(+cinfo.amount)/100,+cinfo.max_discount);disc=Math.round(disc*100)/100}}}
  const fee=kits*25;const shipC=ship==='ship'?0:0;
  const tax=ship&&ship.md?Math.round((taxable-(elig?disc*taxable/elig:0))*0.06*100)/100:0;
  return {sub,elig,disc,cinfo,fee,tax,ship:shipC,total:Math.round((sub-disc+fee+tax)*100)/100,kits};
@@ -142,13 +175,13 @@ function shipEst(c,state,mode){
 function timeline(e){return `<div class="after-order"><b>After you order</b><ol><li>Card authorized (a hold, not a charge).</li><li>1–2 business days: we confirm stock, then charge.</li><li>2–3 days: packed and shipped${e.soon?' (special orders add ~5 days)':''}.</li><li>Est. arrival: ${fmtD(e.from)} – ${fmtD(e.to)}.</li></ol><p>Out of stock? We release the hold and email you. You’re not charged; back-order is optional.</p></div>`}
 
 /* ---------------- views ---------------- */
-function card(sku){const p=P[sku];if(!p)return'';const st=p.status==='soon'?'<span class="badge soon">Coming soon</span>':p.status==='quote'?'<span class="badge part">Quote</span>':'';
- return `<a class="st-card" href="#/p/${sku}"><div class="im">${st}<img src="${img(sku)}" alt=""></div><div class="bd"><div class="nm">${esc(p.name)}</div><div class="sp">${esc(p.specs)}</div><div class="pr">${p.price?`<span class="price">${money0(p.price)}</span>`:`<span class="note">${p.status==='quote'?'Request a pallet quote':'Price at launch'}</span>`}</div></div></a>`}
+function card(sku){const p=P[sku];if(!p)return'';const st=p.status==='preview'?'<span class="pill soon">Preview</span>':p.status==='soon'?'<span class="badge soon">Coming soon</span>':p.status==='quote'?'<span class="badge part">Quote</span>':'';
+ return `<article class="st-card"><a class="shop-card-link" href="#/p/${sku}"><div class="im">${st}<img src="${img(sku)}" alt=""></div><div class="bd"><div class="nm">${esc(p.name)}</div><div class="sp">${esc(p.short)}</div><div class="pr">${p.price?`<span class="price">${money0(p.price)}</span>`:`<span class="note">${p.status==='quote'?'Request a pallet quote':p.status==='preview'?'Pricing pending':'Price at launch'}</span>`}</div></div></a>${TSUI.more(sku,true)}</article>`}
 function kitCard(href,name,imgs,price,sub,parts,badge){
  return `<a class="st-card" href="${href}"><div class="im ${imgs.length>1?'duo':''}">${badge?`<span class="badge ok">${badge}</span>`:''}${imgs.map(i=>`<img src="${i}" alt="">`).join('')}</div><div class="bd"><div class="nm">${esc(name)}</div><div class="sp">${esc(sub)}</div><div class="pr"><span class="note">From</span> <span class="price">${money0(price)}</span>${parts>price?`<span class="was">${money(parts)}</span>`:''}</div></div></a>`}
 function catHead(c,crumb){return `<div class="crumbs"><a href="index.html">Home</a> / <a href="#/shop">Shop</a>${crumb?' / '+crumb:''}</div>${c&&c.grp===c.l?'':`<p class="eyebrow">${c?c.grp:'Shop'}</p>`}<h1 class="st-h1">${c?c.l:'Shop solar'}</h1><p class="st-lead">${c?c.d:'Plug-in solar kits, panels, batteries and the parts to finish the job. Prices shown are our estimated launch prices.'}</p>`}
-function kitsTranscendent(){return Object.entries(TK.sizes).map(([sz,s])=>{const lo=Math.min(...Object.values(TK.brands).map(b=>b.p[sz]));const r=priceTK({size:sz,brand:'hishen',stand:'dokio',micro:'ez1',meter:'no',ext:'none',par:'2m'});return kitCard(`#/kit/transcendent/${sz}`,s.name,[(KI[s.img]||[])[0]],r.price,`${s.l} · EZ1-LV · choose HISHEN, RICH, Callsun or Seraphim`,r.parts,'Ready to plug in')})}
-function kitsFlex(){return [kitCard('#/kit/flex','Flex Kit (400W–1000W)',[FXIMG('m400')],769,'Pick your foldable panel · EZ1-LV · optional stand and meter',787.99,'Build your kit')]}
+function kitsTranscendent(){return Object.entries(TK.sizes).map(([sz,s])=>{const lo=Math.min(...Object.values(TK.brands).map(b=>b.p[sz]));const r=priceTK({size:sz,brand:'hishen',stand:'dokio',micro:'ez1',meter:'ap',ext:'none',count:'2',par:'2m'});return kitCard(`#/kit/transcendent/${sz}`,s.name,[(KI[s.img]||[])[0]],r.price,`${s.l} · EZ1-LV · HISHEN · APmeter · DOKIO`,r.parts,'Ready to plug in')})}
+function kitsFlex(){return [kitCard('#/kit/flex','Flex Kit (400W–1000W)',[KIT+'FX-m400-ap.webp'],TS_KITP.flex.m400+TS_KITP.ap,'Pick your foldable panel · EZ1-LV · APmeter · optional stand',876.99,'Build your kit')]}
 function kitsAnywhere(){return Object.keys(SA_BAT).map(b=>{const first=SA_BAT[b].ok[0];const r=priceSA({bat:b,panel:first,ext:'none'});return kitCard(`#/kit/anywhere/${b}`,'Solar Anywhere · '+SA_BAT[b].l,[img(b),img(SA_PAN[first].sku)],r.price,'Power station + folding panel + adapter',r.parts,'Off-grid')})}
 function catGrid(id){
  if(id==='kits-transcendent')return kitsTranscendent();
@@ -159,13 +192,14 @@ function catGrid(id){
 
 /* ---------------- listing with filters ---------------- */
 const BRANDS=['APsystems','EcoFlow','Hoymiles','HISHEN','RICH SOLAR','Renogy','Callsun','Seraphim','ZOUPW','MHPOWOS','DOKIO','PFCTART','Mango Power','Anker','BLUETTI','Jackery','PECRON','Marstek','Bateria Power','Transcendent Solar'];
-const brandOf=n=>{n=n.toLowerCase();if(/^transcendent kit|^transcendent double/.test(n))return 'Transcendent Solar';if(/^flex kit/.test(n))return 'Transcendent Solar';if(/solar anywhere/.test(n))return 'Transcendent Solar';const b=BRANDS.find(b=>n.includes(b.toLowerCase()));return b||'Transcendent Solar'};
+const brandOf=n=>{n=n.toLowerCase();if(/^transcendent kit|^transcendent solar/.test(n))return 'Transcendent Solar';if(/^flex kit/.test(n))return 'Transcendent Solar';if(/solar anywhere/.test(n))return 'Transcendent Solar';const b=BRANDS.find(b=>n.includes(b.toLowerCase()));return b||'Transcendent Solar'};
 const PR=[['u100','Under $100',0,100],['100','$100 – $500',100,500],['500','$500 – $1,000',500,1000],['1000','$1,000 – $2,500',1000,2500],['2500','$2,500 and up',2500,1e9]];
 let ITEMS=null;
 function allItems(){if(ITEMS)return ITEMS;ITEMS=[];let ord=0;
  const kit=(cat,html,name,price,brands)=>ITEMS.push({cat,html,name,price,status:'ok',brand:'Transcendent Solar',kit:true,ord:ord++,text:(name+' '+(brands||'')).toLowerCase()});
- Object.entries(TK.sizes).forEach(([sz,s])=>{const r=priceTK({size:sz,brand:'hishen',stand:'dokio',micro:'ez1',meter:'no',ext:'none',par:'2m'});kit('kits-transcendent',kitCard(`#/kit/transcendent/${sz}`,s.name,[(KI[s.img]||[])[0]],r.price,`${s.l} · EZ1-LV · choose HISHEN, RICH, Callsun or Seraphim`,r.parts,'Ready to plug in'),s.name,r.price,'hishen rich callsun seraphim apsystems ez1 dokio rigid panel kit')});
- kit('kits-flex',kitsFlex()[0],'Flex Kit 400W–1000W',769,'mhpowos zoupw foldable apsystems ez1 kit');
+ Object.entries(TK.sizes).forEach(([sz,s])=>{const r=priceTK({size:sz,brand:'hishen',stand:'dokio',micro:'ez1',meter:'ap',ext:'none',count:'2',par:'2m'});kit('kits-transcendent',kitCard(`#/kit/transcendent/${sz}`,s.name,[(KI[s.img]||[])[0]],r.price,`${s.l} · EZ1-LV · HISHEN · APmeter · DOKIO`,r.parts,'Ready to plug in'),s.name,r.price,'hishen apsystems ez1 dokio rigid panel kit')});
+ kit('kits-transcendent','<a class="st-card" href="#/kit/custom"><div class="im"><span class="badge ok">Custom</span><img src="'+KIT+'TK-hishen-900-ez1-no.webp" alt="Rigid solar kit before meter selection"></div><div class="bd"><div class="nm">Build Your Own Rigid Kit</div><div class="sp">Choose panels, mounting, inverter, meter and cables.</div><div class="pr"><span class="price">Configure →</span></div></div></a>','Build Your Own Rigid Kit',null,'hishen callsun seraphim hoymiles ecoflow microinverter shelly');
+ kit('kits-flex',kitsFlex()[0],'Flex Kit 400W–1000W',TS_KITP.flex.m400+TS_KITP.ap,'mhpowos zoupw foldable apsystems ez1 kit');
  Object.keys(SA_BAT).forEach(b=>{const first=SA_BAT[b].ok[0];const r=priceSA({bat:b,panel:first,ext:'none'});kit('kits-anywhere',kitCard(`#/kit/anywhere/${b}`,'Solar Anywhere · '+SA_BAT[b].l,[img(b),img(SA_PAN[first].sku)],r.price,'Power station + folding panel + adapter',r.parts,'Off-grid'),'Solar Anywhere '+SA_BAT[b].l,r.price,SA_BAT[b].l+' mhpowos zoupw folding off-grid kit')});
  CATS.forEach(c=>{if(/^kits-(transcendent|flex|anywhere)$/.test(c.id))return;(G[c.id]||[]).forEach(sku=>{const p=P[sku];if(!p)return;ITEMS.push({cat:c.id,sku,html:card(sku),name:p.name,price:p.price,status:p.status,brand:brandOf(p.name),ord:ord++,text:(p.name+' '+(typeof p.specs==='string'?p.specs:'')+' '+c.l).toLowerCase()})})});
  return ITEMS}
@@ -207,52 +241,104 @@ function vCat(id){const c=catById(id);if(!c)return vShop();
  let tabs='';if(c.grp==='Kits')tabs=`<div class="tabs">${CATS.filter(x=>x.grp==='Kits').map(x=>`<a class="${x.id===id?'on':''}" href="#/c/${x.id}">${x.l}</a>`).join('')}</div>`;
  if(id.startsWith('panels'))tabs=`<div class="tabs"><a class="${id==='panels-rigid'?'on':''}" href="#/c/panels-rigid">Rigid</a><a class="${id==='panels-fold'?'on':''}" href="#/c/panels-fold">Foldable</a></div>`;
  let extra='';
- if(id==='kits-transcendent')extra=`<div class="warn">Every Transcendent Kit can be built with HISHEN (in stock), RICH SOLAR, Callsun or Seraphim panels. Pick the brand inside the kit and the price updates for the 1-, 2- and 4-panel kits.</div>`;
+ if(id==='kits-transcendent')extra=`<p class="st-lead">Choose a standard HISHEN kit with an EZ1-LV and APmeter, or <a href="#/kit/custom"><strong>build your own rigid kit</strong></a>.</p>`;
  if(id==='kits-anywhere')extra=`<div class="warn">Panels are matched to each station's solar input limit, so only combinations that work are offered.</div>`;
  FS.cats=new Set([id]);FS.q='';return vListing(catHead(c,c.l)+tabs+extra)}
 function chips(name,opts,cur,disabled){return `<div class="chips" data-opt="${name}">${opts.map(([v,l,s])=>`<button type="button" class="chip ${v==cur?'on':''}" data-v="${v}" ${disabled&&disabled.includes(v)?'disabled':''}>${l}${s?`<small>${s}</small>`:''}</button>`).join('')}</div>`}
 function sel(name,opts,cur){return `<select data-opt="${name}">${opts.map(([v,l])=>`<option value="${v}" ${v==cur?'selected':''}>${l}</option>`).join('')}</select>`}
+function kitExplanation(o){
+ const meter=o.meter==='sh'?' The Shelly Pro 3EM measures household energy use with current clamps.':o.meter==='ap'?' The APmeter uses 200 A current clamps to measure home energy use. It reports through AP EasyPower.':'';
+ return (o.micro==='ultra'?'The STREAM Ultra combines solar conversion with 1.92 kWh of storage for later use.':'The panels produce DC power. A grid-connected microinverter converts it to AC. The panel wattage is not a guaranteed AC output or battery capacity.')+meter+(meter?' A qualified electrician is recommended for meter installation.':'')+(o.count==='2'?' One parallel cable connects the two EZ1-LVs.':'')
+}
+function customKit(arg){
+ const o=customKit.selection ||= {size:'900',brand:'hishen',stand:'dokio',micro:'ez1',meter:'',ext:'none',count:'',par:'',qty:1};
+ if(TK.sizes[arg]&&o.size!==arg){o.size=arg;o.count='';o.par=''}
+ const s=TK.sizes[o.size], b=TK.brands[o.brand], ap=o.micro==='ez1', four=s.n===4, dual=ap&&four&&o.count==='2', review=previewInv(o), ultra=o.micro==='ultra';
+ if(!four||!ap)o.count='';
+ if(!dual)o.par='';
+ const inv=P[inverterSKU[o.micro]], meter=o.meter==='sh'?TS_KITP.shelly:o.meter==='ap'?TS_KITP.ap:0;
+ const standSku={dokio:'A1',call44:'ACALL',pf46:'A-PF46',call41:'A-CALL41'}[o.stand];
+ const gal=[img(b.sku)+'#kit',LIFE+'backyard.webp',img(b.sku),img(inv.sku),standSku?img(standSku):'',meter?(o.meter==='sh'?ADD_SHELLY:ADD_APM):'',dual?'assets/catalog/ez-cable-0.webp':'',o.ext==='none'?'':img(o.ext.toUpperCase())].filter(Boolean);
+ const rows=[['Base kit',b.p[o.size]],[o.stand==='none'?'Remove stands':TSUI.mounts[o.stand]+' adjustment',STAND_DELTA[o.stand]*s.n],['Inverter adjustment',ultra?(four?829:1190):review?inv.price-P.P1.price:0],['Parallel cable upgrade',dual&&o.par==='4m'?12:0],['Power meter',meter],['Extension cable',EXT[o.ext].k]];
+ const total=rows.reduce((v,x)=>v+x[1],0);
+ const incomplete=four&&!ultra&&!dual;
+ const hold=incomplete?(ap?'Four panels require two EZ1-LVs for the priced configuration.':'This four-panel combination needs a compatibility review.'):dual&&!o.par?'Choose a parallel cable length.':!o.meter?'Select a monitoring option to finish your kit.':review?'Preview only. Inverter availability and compatibility are pending.':P[b.sku].status!=='ok'?'Special order. Confirm panel availability before checkout.':'';
+ const parts=[s.n+' × '+b.l,o.stand==='none'?'No stand':s.n+' × '+STAND[o.stand].l,(dual?'2 × ':incomplete?'Quantity pending · ':'1 × ')+inv.name,...(dual&&o.par?[o.par+' APsystems parallel cable']:[]),s.n+' × 3 ft MC4 pair',o.meter==='ap'?'APsystems APmeter 200A':o.meter==='sh'?'Shelly Pro 3EM':o.meter==='no'?'No separate meter':'Meter not selected',...(o.ext==='none'?[]:[EXT[o.ext].l])];
+ const field=(key,label,opts)=>'<div class="opt"><label for="build-'+key+'">'+label+'</label>'+sel(key,opts,o[key]).replace('<select','<select id="build-'+key+'"')+'</div>';
+ const mountLine=standSku?'<div class="mount-choice"><img src="'+img(standSku)+'" alt=""><small>'+s.n+' × '+STAND[o.stand].l+(o.stand==='dokio'?' · '+s.n*2+' stands total':'')+'</small></div>':'<p class="note">Use your own mounting hardware. No stands included.</p>';
+ const kitInfo=TSUI.kitGuide(o.size+'W custom kit',parts,[b.sku,inv.sku,standSku,o.ext.toUpperCase()],kitExplanation(o));
+ const invoice=rows.filter((x,i)=>x[1]||!i).map(([label,v])=>'<div class="row"><span>'+label+'</span><span>'+(v<0?'−':'')+money(Math.abs(v))+'</span></div>').join('');
+ const price=incomplete?'Select options':money(total);
+ const detail=review?'Preview estimate':!o.meter?'Subtotal before meter':'Kit price';
+ app.innerHTML=`<div class="st-wrap builder"><div class="crumbs"><a href="#/shop">Shop</a> / <a href="#/c/kits-transcendent">Transcendent Kits</a> / Build your own</div>
+ <div class="pdp"><div>${galHTML(gal)}<div class="specs"><h3>Your equipment</h3><ul class="incl">${parts.map(l=>'<li>'+esc(l)+'</li>').join('')}</ul></div></div>
+ <div class="buy"><div class="kit-price-panel"><span class="pill part">Custom · ${o.size}W</span><h1>Build Your Own Rigid Kit</h1><div class="bigprice" aria-live="polite">${price}</div><div class="note">${incomplete?'Configuration pending':detail} · $25 packing per kit</div></div>
+ ${field('size','Panels',Object.entries(TK.sizes).map(([k,v])=>[k,v.l]))}
+ ${field('brand','Panel brand',[['hishen','HISHEN NOVAR'],['callsun','Callsun'],['seraphim','Seraphim Sable']])}
+ <div class="note">450W per panel · ${b.st}</div>
+ ${field('stand','Mounting',Object.entries(TSUI.mounts))}${mountLine}
+ ${field('micro','Inverter',[['ez1','APsystems EZ1-LV'],['ultra','STREAM Ultra'],['stream','STREAM · preview'],['h420','HiFlow 420W · soon'],['h500','HiFlow 500W · soon']])}
+ <div class="note">${esc(inv.name)}${review?' · Preview only':''}</div>
+ ${four&&ap?field('count','EZ1-LV quantity',[['','Select quantity'],['1','One · review only'],['2','Two · standard']]):''}
+ ${dual?field('par','APsystems parallel cable',[['','Choose length'],['2m','2 m · included'],['4m','4 m · +$12']]):''}
+ ${field('meter','Power meter',[['','Choose a meter'],ap?['ap','APmeter · +$87']:['no','No meter · $0'],['sh','Shelly 3EM · +$149']])}
+ <p class="note">${o.meter==='sh'?'Shelly Pro 3EM · ':o.meter==='ap'?'APsystems APmeter 200A · ':''}Home monitoring is separate from inverter control.</p>
+ ${field('ext','Extension cable',Object.entries(EXT).map(([k,v])=>[k,v.k?k.slice(1)+' ft pair · +$'+v.k:'None']))}
+ ${kitInfo}
+ ${incomplete?'':'<div class="summary" id="breakdown">'+invoice+'<div class="row"><b>'+detail+'</b><b>'+price+'</b></div></div>'}
+ <div class="qty"><label for="q">Qty</label><input type="number" id="q" value="${o.qty}" min="1" step="1"></div>
+ <p class="note" role="status">${hold}</p><button class="btn wide" id="addk" ${hold?'disabled':''}>Add kit to cart</button></div></div></div>`;
+ thumbs();
+ const caption=$('#scene-note');caption.textContent='Illustrative layout · Tap ↗ to enlarge';
+ $('#gmain').parentElement.insertAdjacentHTML('beforeend','<button class="enlarge-kit" data-photo type="button" aria-label="Enlarge kit photo">↗</button>');
+ TSUI.renderKit({...o},s.n,dual,standSku,inv,gal);
+ TSUI.bar(o,incomplete,hold,total,detail);
+ app.querySelectorAll('[data-opt]').forEach(el=>el.onchange=()=>{const k=el.dataset.opt;o[k]=el.value;if(k==='micro'){o.meter='';o.count='';o.par=''}if(k==='size'){o.count='';o.par=''}customKit();document.getElementById('build-'+k)?.focus({preventScroll:true})});
+ $('#q').onchange=e=>{o.qty=Math.max(1,Math.floor(+e.target.value||1));e.target.value=o.qty};
+ $('#addk').onclick=()=>{if(hold)return;const {qty,...key}=o;cart.add({key:'custom'+JSON.stringify(key),name:o.size+'W Custom Rigid Kit',opts:parts,price:total,qty,img:gal[0],kit:true,coupon:true,taxable:false,sku:'KIT'})};
+}
 function kitPage(type,arg){
+ if(type==='custom')return customKit(arg);
  const st=kitPage.state=kitPage.state||{};
  let o,r,title,crumb,gal,opts,specs;
  if(type==='transcendent'){
-  o=st.t=Object.assign({size:'900',brand:'hishen',stand:'dokio',micro:'ez1',meter:'no',ext:'none',par:'2m'},st.t||{});if(arg)o.size=arg;
+  o=st.t=Object.assign({size:'900',brand:'hishen',stand:'dokio',micro:'ez1',meter:'ap',ext:'none'},st.t||{});if(arg)o.size=arg;o.brand='hishen';o.stand='dokio';if(o.size==='1800'&&o.micro==='ez1')o.count='2';normalizeKit(o);
   r=priceTK(o);const s=TK.sizes[o.size];title=s.name;crumb=`<a href="#/c/kits-transcendent">Transcendent Kits</a>`;
-  const bs=TK.brands[o.brand].sku,ul=o.micro==='ultra',mt=o.meter==='yes';
-  gal=ul?[img('P4'),TKIMG(o.brand,o.size,false),img(bs),img(bs,1),img('A1'),img('P4',1),mt?ADD_SHELLY:'']:[TKIMG(o.brand,o.size,mt),mt?TKIMG(o.brand,o.size,false):TKIMG(o.brand,o.size,true),img(bs),img(bs,1),img('A1'),img('A1',1),img('P1'),mt?ADD_APM:'',...(KI[s.img]||[]).slice(1)];
-  opts=`<div class="opt"><label>Kit size</label>${chips('size',Object.entries(TK.sizes).map(([k,v])=>[k,v.l,'from '+money0(Math.min(...Object.values(TK.brands).map(b=>b.p[k])))]),o.size)}</div>
-  <div class="opt"><label>Panel brand</label>${chips('brand',Object.entries(TK.brands).map(([k,b])=>[k,b.l,money0(b.p[o.size])+' · '+b.st]),o.brand)}<div class="hint">All four are 450W bifacial glass panels that pair with the EZ1-LV.</div></div>
-  <div class="opt"><label>Stand (per panel)</label>${sel('stand',Object.entries(STAND).map(([k,v])=>[k,v.l+(STAND_DELTA[k]?` (${STAND_DELTA[k]>0?'+':'−'}${money0(Math.abs(STAND_DELTA[k])*s.n)})`:' (included)')]),o.stand)}</div>
-  <div class="opt"><label>Inverter</label>${sel('micro',[['ez1',`APsystems EZ1-LV (included)`],['ultra',`Upgrade to EcoFlow STREAM Ultra battery (+${money0(s.mi===2?829:1190)})`]],o.micro)}<div class="hint">The STREAM Ultra replaces the EZ1-LV and adds 1.92 kWh of storage.</div></div>
-  ${s.mi===2&&o.micro!=='ultra'?`<div class="opt"><label>Parallel cable length</label>${sel('par',[['2m','2 m (included)'],['4m','4 m (+$12)']],o.par)}</div>`:''}
-  <div class="opt"><label>Whole-home meter</label>${sel('meter',[['no','None'],['yes',o.micro==='ultra'?'Shelly Pro 3EM split-phase meter (+$149)':'APmeter 200A split-phase meter (+$87)']],o.meter)}<div class="hint">Installs inside the breaker panel. We recommend a licensed electrician for that step.</div></div>
+  const bs=TK.brands[o.brand].sku,ul=o.micro==='ultra',mt=!!monitoring(o),dual=o.count==='2';
+  gal=[stack(o),LIFE+'backyard.webp',img(bs),img(bs,1),...(o.stand==='dokio'?[img('A1'),img('A1',1)]:[]),img(inverterSKU[o.micro]),mt?(o.meter==='sh'?ADD_SHELLY:ADD_APM):'',...(dual?['assets/catalog/ez-cable-0.webp']:[])];
+  opts=`<p class="note">HISHEN NOVAR panels with DOKIO stands. <a href="#/kit/custom/${o.size}"><strong>Build your own rigid kit →</strong></a></p><div class="opt"><label>Kit size</label>${chips('size',Object.entries(TK.sizes).map(([k,v])=>[k,v.l,money0(TK.brands.hishen.p[k]+TS_KITP.ap)+' standard']),o.size)}</div>
+  ${inverterMenu(o)}
+  ${dual?`<div class="opt"><label>Two EZ1-LVs · choose a parallel cable</label>${sel('par',[['','Select cable length'],['2m','2 m (included)'],['4m','4 m (+$12)']],o.par||'')}</div>`:''}
+  ${meterOption(o)}
   <div class="opt"><label>Extra extension cable</label>${sel('ext',Object.entries(EXT).map(([k,v])=>[k,v.l+(v.k?` (+${money0(v.k)})`:'')]),o.ext)}</div>`;
   const b=TK.brands[o.brand],it=[[s.n,b.l,`450W N-type bifacial glass panel. ${b.st}.`]];
   if(o.stand==='dokio')it.push([s.n,'DOKIO adjustable stand set',`2 aluminum stands per panel (${s.n*2} stands total), 30–60° tilt.`]);else if(o.stand!=='none')it.push([s.n,STAND[o.stand].l,P[{call44:'ACALL',pf46:'A-PF46',call41:'A-CALL41'}[o.stand]]?.specs||'']);
-  if(ul)it.push([1,...D_ULTRA]);else{it.push([s.mi,...D_EZ1]);if(s.mi===2)it.push([1,`APsystems parallel cable (${o.par==='4m'?'4 m':'2 m'})`,'Links the two EZ1-LV units to one outlet connection.'])}
-  if(mt)it.push([1,...(ul?D_SHELLY:D_APM)]);
-  it.push([s.n,'Solar cable pair',D_CAB]);if(o.ext!=='none')it.push([1,EXT[o.ext].l+' extension',D_CAB]);
-  specs=inc(it)+hl([`${o.size}W of panels, so you know the size up front`,'Choose HISHEN, RICH SOLAR, Callsun or Seraphim panels','Base kit plugs into a standard 120V outlet','Track production in the AP EasyPower app','Kit price is below the cost of buying the parts separately'])+`<h3>Panel brand prices for this size</h3><div class="tscroll"><table class="st-table"><tr><th>Panel</th><th>1 panel</th><th>2 panels</th><th>4 panels</th><th>Status</th></tr>${Object.values(TK.brands).map(b=>`<tr><td>${b.l}</td><td>${money0(b.p[450])}</td><td>${money0(b.p[900])}</td><td>${money0(b.p[1800])}</td><td>${b.st}</td></tr>`).join('')}</table></div><p class="note">Base kit prices include a DOKIO stand set (2 stands) and a solar cable pair for each panel.</p>`;
+  if(previewInv(o))it.push(['–',P[inverterSKU[o.micro]].name,'Preview only. Quantity pending compatibility review.']);else if(ul)it.push([1,...D_ULTRA]);else{it.push([dual?2:1,...D_EZ1]);if(dual&&o.par)it.push([1,`APsystems parallel cable (${o.par==='4m'?'4 m':'2 m'})`,'Links the two EZ1-LV units to one outlet connection.'])}
+  if(mt)it.push([1,...(o.meter==='sh'?D_SHELLY:D_APM)]);
+  it.push([s.n,'3 ft MC4 solar cable pair','One pair per panel.']);if(o.ext!=='none')it.push([1,EXT[o.ext].l+' extension',D_CAB]);
+  specs=inc(it)+hl(['One DOKIO mounting set per panel','One 3 ft MC4 cable pair per panel',ul?'Includes battery storage':'Monitor production in AP EasyPower']);
  }else if(type==='flex'){
-  o=st.f=Object.assign({panel:'m400',stand:'none',micro:'ez1',meter:'no',ext:'none'},st.f||{});
+  o=st.f=Object.assign({panel:'m400',stand:'none',micro:'ez1',meter:'no',ext:'none'},st.f||{});normalizeKit(o);
   r=priceFlex(o);title='Flex Kit';crumb=`<a href="#/c/kits-flex">Flex Kits</a>`;const f=FLEX[o.panel];
-  const ul=o.micro==='ultra',mt=o.meter==='yes',lf=f.sku==='F4'?LIFE_M:LIFE_Z;
-  gal=[ul?img('P4'):FXIMG(o.panel,mt),ul?FXIMG(o.panel,false):'',img(f.sku),img(f.sku,1),...lf,img(f.sku,2),ul?img('P4',1):img('P1'),mt?(ul?ADD_SHELLY:ADD_APM):''];
-  opts=`<div class="opt"><label>Foldable panel</label>${sel('panel',Object.entries(FLEX).map(([k,v])=>[k,`${v.l} · ${money0(v.price)} · ${v.st}`]),o.panel)}</div>
+  const ul=o.micro==='ultra',mt=!!monitoring(o),lf=f.sku==='F4'?LIFE_M:LIFE_Z;
+  gal=[stack(o),o.panel==='m400'?LIFE+'camping.webp':'',img(f.sku),img(f.sku,1),...lf,img(f.sku,2),img(inverterSKU[o.micro]),mt?(o.meter==='sh'?ADD_SHELLY:ADD_APM):''];
+  if(zPortable(f.sku))addScenes(gal,portableScenes);
+  opts=`<div class="opt"><label>Foldable panel wattage</label>${sel('panel',Object.entries(FLEX).map(([k,v])=>[k,`${v.l} · ${money0(v.price+TS_KITP.ap)} with APmeter · ${v.st}`]),o.panel)}</div>
   <div class="opt"><label>Stand</label>${sel('stand',[['none','None (panels have kickstands)'],...['dokio','call44','pf46','call41'].map(k=>[k,`${STAND[k].l} (+${money0(FLEX_STAND[k]*f.n)})`])],o.stand)}</div>
-  <div class="opt"><label>Inverter</label>${sel('micro',[['ez1','APsystems EZ1-LV (included)'],['ultra','Upgrade to EcoFlow STREAM Ultra battery (+$1,190)']],o.micro)}</div>
-  <div class="opt"><label>Whole-home meter</label>${sel('meter',[['no','None'],['yes',o.micro==='ultra'?'Shelly Pro 3EM split-phase meter (+$149)':'APmeter 200A split-phase meter (+$87)']],o.meter)}<div class="hint">Installs inside the breaker panel. We recommend a licensed electrician for that step.</div></div>
+  ${inverterMenu(o)}
+  ${meterOption(o)}
   <div class="opt"><label>Extra extension cable</label>${sel('ext',Object.entries(EXT).map(([k,v])=>[k,v.l+(v.k?` (+${money0(v.k)})`:'')]),o.ext)}</div>`;
   const it=[[f.n,f.n>1?f.l.replace(/^2 × /,'').replace(/ \(.*\)$/,''):f.l,({m400:'Foldable N-type bifacial panel, 19.7 lb, unfolds to 90.1 × 38.3 in, built-in kickstands.',m400x2:'Foldable N-type bifacial panel, 19.7 lb, unfolds to 90.1 × 38.3 in, built-in kickstands.',m500:'Foldable 500W bifacial panel with built-in kickstands.',m500x2:'Foldable 500W bifacial panel with built-in kickstands.',z450:'PRO composite-faced bifacial folding panel, about 20.9 lb, built-in kickstands.',z450x2:'PRO composite-faced bifacial folding panel, about 20.9 lb, built-in kickstands.',z480:'Foldable N-type 16BB bifacial panel, IP68, 22.49 lb, built-in kickstands.'}[o.panel])+' '+f.st+'.']];
   if(o.stand!=='none')it.push([f.n,o.stand==='dokio'?'DOKIO adjustable stand set':STAND[o.stand].l,o.stand==='dokio'?'2 aluminum stands per panel, 30–60° tilt.':'']);
-  it.push(ul?[1,...D_ULTRA]:[1,...D_EZ1]);if(mt)it.push([1,...(ul?D_SHELLY:D_APM)]);
-  it.push([f.n,'Solar cable pair',D_CAB]);if(o.ext!=='none')it.push([1,EXT[o.ext].l+' extension',D_CAB]);
+  if(previewInv(o))it.push(['–',P[inverterSKU[o.micro]].name,'Preview only. Quantity pending compatibility review.']);else it.push(ul?[1,...D_ULTRA]:[1,...D_EZ1]);if(mt)it.push([1,...(o.meter==='sh'?D_SHELLY:D_APM)]);
+  it.push([f.n,'3 ft MC4 solar cable pair','One pair per panel.']);if(o.ext!=='none')it.push([1,EXT[o.ext].l+' extension',D_CAB]);
   specs=inc(it)+hl([`${f.w}W of folding panels, set up in minutes and packed away after`,'Built-in kickstands, no stand needed','Base kit plugs into a standard 120V outlet','Great for renters, patios, RVs and moving setups']);
  }else{
   o=st.a=Object.assign({bat:'EF-D3P',panel:'m400',ext:'none'},st.a||{});if(arg)o.bat=arg;if(!SA_BAT[o.bat].ok.includes(o.panel))o.panel=SA_BAT[o.bat].ok[0];
   r=priceSA(o);title='Solar Anywhere Kit';crumb=`<a href="#/c/kits-anywhere">Solar Anywhere Kits</a>`;
   const ps=SA_PAN[o.panel].sku,lf=ps==='F4'?LIFE_M:ps==='F12'?LIFE_Z:[];
   gal=[img(o.bat),img(ps),...lf,img(o.bat,1),img(ps,1),img(o.bat,2)];
+  if(zPortable(ps))addScenes(gal,portableScenes);
   opts=`<div class="opt"><label>Power station</label>${chips('bat',Object.entries(SA_BAT).map(([k,v])=>[k,v.l,money0(P[k].price)]),o.bat)}</div>
   <div class="opt"><label>Folding panel</label>${chips('panel',Object.entries(SA_PAN).map(([k,v])=>[k,v.l,money0(v.p)]),o.panel,Object.keys(SA_PAN).filter(k=>!SA_BAT[o.bat].ok.includes(k)))}<div class="hint">Grayed-out panels exceed this station's solar input.</div></div>
   <div class="opt"><label>Extra extension cable</label>${sel('ext',Object.entries(EXT).map(([k,v])=>[k,v.l+(v.k?` (+${money0(v.k)})`:'')]),o.ext)}</div>`;
@@ -260,44 +346,46 @@ function kitPage(type,arg){
   specs=inc([[1,SA_BAT[o.bat].l,'Portable power station.'],[two?2:1,pn.l.replace(/^2 × /,'')+' panel','Foldable panel with carry bag and kickstands.'],[1,'MC4-to-station adapter cable','Connects the panel to the station solar input.'],...(o.ext!=='none'?[[1,EXT[o.ext].l+' extension',D_CAB]]:[])])+hl(['Matched to the station\'s solar input limit','Take it camping, tailgating, to the beach or use it for home backup','No grid connection involved'])+`<p class="note">Off-grid kit: no grid connection or permit is involved.</p>`;
  }
  gal=gal.filter(Boolean);
- const save=r.parts-r.price;
+ const hold=previewInv(o)?'Preview only. Compatibility and kit pricing pending.':type==='transcendent'&&o.size==='1800'&&o.micro==='ez1'?(o.count==='1'?'Single-inverter configuration and price pending review.':!o.count?'Choose the inverter quantity.':!['2m','4m'].includes(o.par)?'Choose one parallel cable to continue.':''):'';
+ const save=hold?0:r.parts-r.price;
  app.innerHTML=`<div class="st-wrap"><div class="crumbs"><a href="index.html">Home</a> / <a href="#/shop">Shop</a> / ${crumb}</div><div class="pdp"><div>${galHTML(gal)}<div class="specs">${specs}</div></div>
- <div class="buy"><span class="pill">${esc(r.sold)}</span><span class="pill part">Kit</span><h1>${esc(r.name)}</h1><div class="bigprice">${money(r.price)}</div>${save>0.5?`<div class="note"><span class="was">${money(r.parts)}</span> <span class="save">Save ${money(save)} vs. buying the parts</span></div>`:''}
+ <div class="buy"><div class="kit-price-panel"><span class="pill">${previewInv(o)?(o.micro==="stream"?"Preview":"Coming soon"):esc(r.sold)}</span><span class="pill part">Kit</span><h1>${esc(r.name)}</h1><div class="bigprice">${previewInv(o)?"Price pending":hold?"Select options":money(r.price)}</div>${save>0.5?`<div class="note"><span class="was">${money(r.parts)}</span> <span class="save">Save ${money(save)} vs. buying the parts</span></div>`:''}</div>
+ ${TSUI.kitGuide(r.name,r.lines,type==='anywhere'?[o.bat,SA_PAN[o.panel].l.includes('500W')?null:SA_PAN[o.panel].sku]:[type==='flex'?(o.panel.startsWith('m500')?null:FLEX[o.panel].sku):TK.brands[o.brand].sku,inverterSKU[o.micro],{dokio:'A1',call44:'ACALL',call41:'A-CALL41',pf46:'A-PF46'}[o.stand],o.ext?.toUpperCase()],type==='anywhere'?'The folding panel supplies DC energy to the portable station through a compatible adapter. The battery stores it for later use without a grid connection.':kitExplanation(o))}
  ${opts}<div class="qty"><label for="q">Qty</label><input id="q" type="number" min="1" value="1"></div>
- <button class="btn wide" id="addk">Add kit to cart</button>
- <div class="summary"><div class="row"><span>Kit price</span><span>${money(r.price)}</span></div><div class="row"><span>Packing &amp; handling</span><span>$25.00 per kit</span></div><div class="row"><span>Shipping</span><span>Free estimate on orders $500+</span></div><div class="row"><span>Estimated arrival (MD)</span><span>${(x=>fmtD(x.from)+' – '+fmtD(x.to))(shipEst([{price:r.price,qty:1,kit:true,opts:[r.sold]}],'Maryland','ship'))}</span></div><div class="row"><span>Discount codes</span><span>5% new customer · 10% verified heroes</span></div></div>
- <p class="note">Estimated launch price. Card is authorized at checkout and captured after a quick stock check.</p>${delivBox(r.sold)}</div></div></div>`;
- app.querySelectorAll('[data-opt]').forEach(el=>{const k=el.dataset.opt;const set=v=>{const key=type==='transcendent'?'t':type==='flex'?'f':'a';st[key][k]=v;if(k==='size'){location.hash='#/kit/transcendent/'+v;return}if(k==='bat'){location.hash='#/kit/anywhere/'+v;return}kitPage(type)};
+ ${hold?`<p role="status" class="note">${hold}</p>`:""}<button class="btn wide" id="addk" ${hold?"disabled":""}>Add kit to cart</button>
+ <div class="summary" ${previewInv(o)?"hidden":""}><div class="row"><span>Kit price</span><span>${hold?"Pending":money(r.price)}</span></div><div class="row"><span>Packing &amp; handling</span><span>$25.00 per kit</span></div><div class="row"><span>Shipping</span><span>Free estimate on orders $500+</span></div><div class="row"><span>Estimated arrival (MD)</span><span>${(x=>fmtD(x.from)+' – '+fmtD(x.to))(shipEst([{price:r.price,qty:1,kit:true,opts:[r.sold]}],'Maryland','ship'))}</span></div><div class="row"><span>Discount codes</span><span>5% new customer · 10% Special Thanks</span></div></div>
+ <div ${previewInv(o)?"hidden":""}><p class="note">Estimated launch price. Card is authorized at checkout and captured after a quick stock check.</p>${delivBox(r.sold)}</div></div></div></div>`;
+ app.querySelectorAll('[data-opt]').forEach(el=>{const k=el.dataset.opt;const set=v=>{const key=type==='transcendent'?'t':type==='flex'?'f':'a';st[key][k]=v;if(k==='micro')st[key].meter=v==='ez1'?'ap':'no';if(k==='size'){location.hash='#/kit/transcendent/'+v;return}if(k==='bat'){location.hash='#/kit/anywhere/'+v;return}kitPage(type)};
   if(el.tagName==='SELECT')el.onchange=()=>set(el.value);else el.querySelectorAll('.chip').forEach(c=>c.onclick=()=>!c.disabled&&set(c.dataset.v))});
  thumbs();
- $('#addk').onclick=()=>{const q=Math.max(1,+$('#q').value||1);const key=type+JSON.stringify(o);cart.add({key,name:r.name,opts:r.lines,price:r.price,qty:q,img:gal[0],kit:true,coupon:true,taxable:false,sku:'KIT'})};
+ $('#addk').onclick=()=>{if(hold)return;const q=Math.max(1,+$('#q').value||1);const key=type+JSON.stringify(o);cart.add({key,name:r.name,opts:r.lines,price:r.price,qty:q,img:gal[0],kit:true,coupon:true,taxable:false,sku:'KIT'})};
 }
 function thumbs(){const ts=[...app.querySelectorAll('.thumbs img')],m=$('#gmain');if(!m||!ts.length)return;let cur=0;const cnt=app.querySelector('.gcount');
- const go=i=>{cur=(i+ts.length)%ts.length;m.src=ts[cur].src;ts.forEach((x,j)=>x.classList.toggle('on',j===cur));if(cnt)cnt.textContent=`${cur+1} / ${ts.length}`};
+ const go=i=>{cur=(i+ts.length)%ts.length;m.src=ts[cur].src;const note=app.querySelector('#scene-note');if(note)note.textContent=cur===0&&m.closest(".builder")?"Illustrative layout · Tap ↗ to enlarge":sceneCaption(m.src);ts.forEach((x,j)=>x.classList.toggle('on',j===cur));if(cnt)cnt.textContent=`${cur+1} / ${ts.length}`};
  ts.forEach((t,i)=>t.onclick=()=>go(i));const pv=app.querySelector('.gnav.prev'),nx=app.querySelector('.gnav.next');if(pv)pv.onclick=()=>go(cur-1);if(nx)nx.onclick=()=>go(cur+1);
  const box=m.parentElement;let x0=null,y0=null;box.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
  box.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))go(cur+(dx<0?1:-1));x0=null},{passive:true});
  box.tabIndex=0;box.onkeydown=e=>{if(e.key==='ArrowLeft')go(cur-1);if(e.key==='ArrowRight')go(cur+1)}}
 function vProduct(sku){const p=P[sku];if(!p)return vShop();const c=catById(p.cat);
- const st=p.status==='soon'?'<span class="pill soon">Coming soon</span>':p.status==='quote'?'<span class="pill part">Quote</span>':'<span class="pill">In stock</span>';
+ const st=p.status==='preview'?'<span class="pill soon">Preview</span>':p.status==='soon'?'<span class="pill soon">Coming soon</span>':p.status==='quote'?'<span class="pill part">Quote</span>':'<span class="pill">In stock</span>';
  const can=p.price&&p.status==='ok';
  let rel=(G[p.cat]||[]).filter(s=>s!==sku).slice(0,4).map(card).join('');
  return `<div class="st-wrap"><div class="crumbs"><a href="index.html">Home</a> / <a href="#/shop">Shop</a> / <a href="#/c/${p.cat}">${c?c.l:''}</a></div><div class="pdp">${galHTML(p.imgs)}
- <div class="buy">${st}<h1>${esc(p.name)}</h1>${p.price?`<div class="bigprice">${money(p.price)}</div>`:`<div class="note">${p.status==='quote'?'Tell us the quantity and we will quote pallet pricing.':'Price posted at launch.'}</div>`}
- <p class="note" style="margin-top:10px">${esc(p.specs)}</p>
- ${can?`<div class="qty"><label for="q">Qty</label><input id="q" type="number" min="1" value="1"></div><button class="btn wide" id="addp">Add to cart</button>`:`<button class="btn wide ghost" id="notify" style="margin-top:14px">${p.status==='quote'?'Request a quote':'Notify me when available'}</button>`}
- <div class="summary"><div class="row"><span>Discount codes</span><span>${p.coupon?'Eligible':'Not eligible (already at our lowest price)'}</span></div><div class="row"><span>Shipping</span><span>${p.price>=500?'Free estimate':'Est. '+money(/^(G)/.test(sku)?9.99:29.99)+', free on $500+'}</span></div><div class="row"><span>Estimated arrival (MD)</span><span>${(x=>fmtD(x.from)+' – '+fmtD(x.to))(shipEst([{price:p.price||0,qty:1,sku,opts:[]}],'Maryland','ship'))}</span></div><div class="row"><span>Options</span><span>Approved states · MD local delivery · Glen Burnie pickup</span></div></div></div></div>
+ <div class="buy">${st}<h1>${esc(p.name)}</h1>${p.price?`<div class="bigprice">${money(p.price)}</div>`:`<div class="note">${p.status==='quote'?'Tell us the quantity and we will quote pallet pricing.':p.status==='preview'?'Off-grid storage':'Price posted at launch.'}</div>`}
+ ${TSUI.summary(p)}
+ ${p.status==="preview"?`<p class="note">Preview only. Pricing and availability pending.</p>`:can?`<div class="qty"><label for="q">Qty</label><input id="q" type="number" min="1" value="1"></div><button class="btn wide" id="addp">Add to cart</button>`:`<button class="btn wide ghost" id="notify" style="margin-top:14px">${p.status==='quote'?'Request a quote':'Notify me when available'}</button>`}
+ <div class="summary" ${p.status==="preview"?"hidden":""}><div class="row"><span>Discount codes</span><span>${p.coupon?'Eligible':'Not eligible (already at our lowest price)'}</span></div><div class="row"><span>Shipping</span><span>${p.price>=500?'Free estimate':'Est. '+money(/^(G)/.test(sku)?9.99:29.99)+', free on $500+'}</span></div><div class="row"><span>Estimated arrival (MD)</span><span>${(x=>fmtD(x.from)+' – '+fmtD(x.to))(shipEst([{price:p.price||0,qty:1,sku,opts:[]}],'Maryland','ship'))}</span></div><div class="row"><span>Options</span><span>Approved states · MD local delivery · Glen Burnie pickup</span></div></div></div></div>
  ${rel?`<div class="sec-h"><h2>More in ${c?c.l:''}</h2><a href="#/c/${p.cat}">See all</a></div><div class="st-grid">${rel}</div>`:''}</div>`}
 function bindProduct(sku){thumbs();const b=$('#addp');if(b)b.onclick=()=>{const p=P[sku];cart.add({key:sku,sku,name:p.name,opts:[],price:p.price,qty:Math.max(1,+$('#q').value||1),img:img(sku),kit:false,coupon:!!p.coupon,taxable:!!p.taxable})};const n=$('#notify');if(n)n.onclick=()=>toast('Preview: this would save your email for a restock note')}
 function summaryBox(t,code){return `<div class="summary"><div class="row"><span>Subtotal</span><span>${money(t.sub)}</span></div>${t.kits?`<div class="row"><span>Packing &amp; handling (${t.kits} kit${t.kits>1?'s':''})</span><span>${money(t.fee)}</span></div>`:''}${t.disc?`<div class="row"><span>Discount ${esc(code)}</span><span class="save">−${money(t.disc)}</span></div>`:''}<div class="row"><span>Shipping</span><span>${t.shipLabel||'Chosen at checkout'}</span></div><div class="row"><span>Sales tax</span><span>${t.tax?money(t.tax):'$0.00'}</span></div><div class="row tot"><span>Total</span><span>${money(t.total)}</span></div></div>`}
 function vCart(){const c=cart.get();if(!c.length)return `<div class="st-wrap"><h1 class="st-h1">Your cart</h1><div class="empty">Your cart is empty.<br><br><a class="btn" href="#/shop">Shop solar</a></div></div>`;
  const code=MEM.getItem(CC)||'';const t=totals(c,code);const e=shipEst(c,'Maryland','ship');t.shipLabel=(e.cost?money(e.cost):'Free')+' estimate';t.total=Math.round((t.total+e.cost)*100)/100;
  return `<div class="st-wrap"><div class="crumbs"><a href="#/shop">Shop</a> / Cart</div><h1 class="st-h1">Your cart</h1><div class="cart"><div>${c.map((l,i)=>`<div class="line"><img src="${l.img}" alt=""><div><div class="t">${esc(l.name)}</div>${l.opts.length?`<div class="o">${l.opts.map(esc).join(' · ')}</div>`:''}<div class="o">${l.coupon?'Discount code eligible':'Not discount eligible'}</div><div class="ctl">Qty <input type="number" min="1" value="${l.qty}" data-i="${i}" class="lq"><button class="linkbtn" data-r="${i}">Remove</button></div></div><div class="a">${money(l.price*l.qty)}</div></div>`).join('')}</div>
- <div class="panel"><h2>Order summary</h2>${couponBox(code,t)}${summaryBox(t,code)}<a class="btn wide" href="#/checkout" style="margin-top:12px">Checkout</a>${timeline(e)}<p class="note small-note" style="margin-top:8px;font-size:12px">One discount code per order. Codes apply to kits, merchandise and select parts.</p></div></div></div>`}
+ <div class="panel"><h2>Order summary</h2>${summaryBox(t,code)}<div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">${t.disc?`<details><summary style="cursor:pointer">Change discount code</summary>${couponBox(code,t)}</details>`:t.elig?couponBox(code,t):'<p class="note">No items in this cart qualify for discounts.</p>'}</div><a class="btn wide" href="#/checkout" style="margin-top:12px">Checkout</a>${timeline(e)}<p class="note small-note" style="margin-top:8px;font-size:12px">One discount code per order. Codes apply to kits, merchandise and select parts.</p></div></div></div>`}
 function couponBox(code,t){return `<label class="note" for="cin">Discount code</label><div class="coupon"><input id="cin" value="${esc(code)}" placeholder="WELCOME5"><button class="btn ghost" id="capply">Apply</button></div><div class="vrule">New customers: 5% off your first order (max $50).</div><div class="msg ${code?(t.cinfo?'ok':'bad'):''}" id="cmsg">${code?(t.cinfo?(t.cinfo.short?`Add ${money(t.cinfo.short)} more to use this code (min purchase ${money0(t.cinfo.min_purchase)}).`:`${t.cinfo.amount}% off for ${esc(t.cinfo.who.toLowerCase())} (${[+t.cinfo.min_purchase?'min purchase '+money0(t.cinfo.min_purchase):'','max discount '+money0(t.cinfo.max_discount)].filter(Boolean).join(', ')})${t.disc?'':'. No eligible items in the cart yet.'}`):'That code is not active.'):''}</div>
- <div class="verify"><b>10% off for verified military, teachers &amp; first responders</b><span class="vrule">Min purchase $500 · max discount $100 · one code per order</span><button class="btn ghost" id="vbtn" style="margin-top:8px;padding:8px 12px;font-size:13px">Verify my status</button></div>`}
+ <div class="verify"><b>10% off for verified Veterans, active-duty and retired military, first responders (firefighters, police and EMS), nurses, teachers and seniors</b><span class="vrule">Min purchase $500 · max discount $100 · one code per order</span><button class="btn ghost" id="vbtn" style="margin-top:8px;padding:8px 12px;font-size:13px">Verify my status</button></div>`}
 function bindCoupon(rerender){const a=$('#capply');if(!a)return;a.onclick=()=>{const v=$('#cin').value.trim().toUpperCase();if(v)MEM.setItem(CC,v);else MEM.removeItem(CC);rerender()};
- $('#vbtn').onclick=()=>{const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="box"><h3>Verify your status</h3><p class="note">Live store: a VerifyPass window checks military, teacher or first-responder status and returns a single-use code. In this preview, pick a group to simulate a successful check.</p><div class="chips" style="margin:12px 0">${[['MIL','Military / veteran'],['TEA','Teacher'],['FIR','First responder']].map(([k,l])=>`<button class="chip" data-k="${k}">${l}</button>`).join('')}</div><button class="linkbtn" id="mx">Cancel</button></div>`;document.body.appendChild(m);
+ $('#vbtn').onclick=()=>{const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="box"><h3>Verify your status</h3><p class="note">Choose your group to simulate verification. This demo does not collect documents.</p><div class="chips" style="margin:12px 0">${[['MIL','Active-duty military'],['MIL','Retired military'],['MIL','Veteran'],['FIR','Firefighter'],['FIR','Police'],['FIR','EMS'],['NUR','Nurse'],['TEA','Teacher'],['SEN','Senior']].map(([k,l])=>`<button class="chip" data-k="${k}">${l}</button>`).join('')}</div><button class="linkbtn" id="mx">Cancel</button></div>`;document.body.appendChild(m);
   m.querySelector('#mx').onclick=()=>m.remove();m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{b.innerHTML='Checking…';setTimeout(()=>{MEM.setItem(CC,b.dataset.k+'-TEST10');m.remove();toast('Verified · code '+b.dataset.k+'-TEST10 applied');rerender()},1100)})};}
 function bindCart(){app.querySelectorAll('.lq').forEach(i=>i.onchange=()=>{const c=cart.get();c[+i.dataset.i].qty=Math.max(1,+i.value||1);cart.set(c);route()});app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const c=cart.get();c.splice(+b.dataset.r,1);cart.set(c);route()});bindCoupon(route)}
 const ST=window.TS_STATES||{};const STATES=Object.values(ST).map(v=>v.name).sort();
@@ -311,12 +399,12 @@ function stateRule(name){const e=Object.values(ST).find(v=>v.name===name);if(!e)
 function vCheckout(){const c=cart.get();if(!c.length){location.hash='#/cart';return''}
  const s=vCheckout.s=vCheckout.s||{state:'Maryland',ship:'ship'};const rule=stateRule(s.state);const code=MEM.getItem(CC)||'';
  const hasGrid=c.some(l=>l.kit&&!/Solar Anywhere/.test(l.name)||['P1','P3','P4','P5-420','P5-500','M1','M1-LITE','M2'].includes(l.sku));
- const blocked=hasGrid&&!rule.ok&&s.ship==='ship';const big=c.some(l=>/1800W/.test(l.name)&&!(l.opts||[]).join(' ').includes('STREAM Ultra'));
+ const blocked=hasGrid&&!rule.ok&&s.ship==='ship';const big=c.some(l=>/1800\s*W/i.test(l.name)&&!(l.opts||[]).join(' ').includes('STREAM Ultra'));
  const t=totals(c,code,{md:s.state==='Maryland'});const e=shipEst(c,s.state,s.ship);t.shipLabel=e.label;t.total=Math.round((t.total+e.cost)*100)/100;vCheckout.e=e;
  return `<div class="st-wrap"><div class="crumbs"><a href="#/cart">Cart</a> / Checkout</div><h1 class="st-h1">Checkout</h1><div class="cart ck"><div class="panel"><h2>Contact</h2><div class="form"><div><label>First name</label><input value="Test"></div><div><label>Last name</label><input value="Customer"></div><div><label>Email</label><input type="email" value="test@example.com"></div><div><label>Phone</label><input type="tel" value="(410) 555-0123" autocomplete="tel"></div><label class="acct-opt full"><input type="checkbox" id="mkacct" checked><span><b>Create an account</b> · we email your login link, receipt and order updates</span></label></div>
  <h2 style="margin-top:18px">Delivery</h2><div class="ship-opts">${[['ship','Ship to my address',`${(x=>x.cost?money(x.cost):'Free')(shipEst(c,s.state,'ship'))} estimate · arrives about ${fmtD(shipEst(c,s.state,'ship').from)} – ${fmtD(shipEst(c,s.state,'ship').to)}`],['local','Maryland local delivery',`Within about 30 miles of Glen Burnie · $35 · about ${fmtD(shipEst(c,s.state,'local').from)}`],['pickup','Pickup in Glen Burnie',`Free · ready about ${fmtD(shipEst(c,s.state,'pickup').from)}, we email you`]].map(([k,l,d])=>`<label><input type="radio" name="sh" value="${k}" ${s.ship===k?'checked':''}><span><b>${l}</b><small>${d}</small></span></label>`).join('')}</div>
  <div class="form" style="margin-top:12px"><div class="full"><label>Street address</label><input value="100 Test Street"></div><div><label>City</label><input value="Glen Burnie"></div><div><label>State</label><select id="stsel">${STATES.map(x=>`<option ${x===s.state?'selected':''}>${x}</option>`).join('')}</select></div></div>
- ${hasGrid&&s.ship==='ship'?(blocked?`<div class="warn"><b>State check: not available.</b> ${rule.msg} Grid-tied kits and microinverters can't ship there. Off-grid Solar Anywhere kits, batteries and panels still can.</div>`:`<div class="warn" style="background:#e7f5ec;border-color:#b5dcc3;color:#185c35"><b>State check passed.</b> ${rule.msg}</div>`):''}${big&&rule.ok?`<div class="warn"><b>Heads up:</b> the 1800W Double Kit uses two EZ1-LV inverters. Your state caps plug-in output at ${rule.lim||'a set limit'}, so we include setup steps to limit export to that cap.</div>`:''}
+ ${hasGrid&&s.ship==='ship'?(blocked?`<div class="warn"><b>State check: not available.</b> ${rule.msg} Grid-tied kits and microinverters can't ship there. Off-grid Solar Anywhere kits, batteries and panels still can.</div>`:`<div class="warn" style="background:#e7f5ec;border-color:#b5dcc3;color:#185c35"><b>State check passed.</b> ${rule.msg}</div>`):''}${big&&rule.ok?`<div class="warn"><b>Heads up:</b> the Transcendent Solar 1800 Watt Kit uses two EZ1-LV inverters. Your state caps plug-in output at ${rule.lim||'a set limit'}, so we include setup steps to limit export to that cap.</div>`:''}
  <h2 style="margin-top:16px">Payment</h2><div class="wcpay"><label class="pm on"><input type="radio" name="pm" checked><span><b>Credit or debit card</b><span class="cards"><i>VISA</i><i>MC</i><i>AMEX</i><i>DISC</i></span></span></label><div class="wcpay-el"><div class="wcpay-row"><div class="wcpay-f wide"><small>Card number</small><span>4242 4242 4242 4242</span></div><div class="wcpay-f"><small>Expiration</small><span>12 / 29</span></div><div class="wcpay-f"><small>Security code</small><span>123</span></div></div><div class="wcpay-f zip"><small>ZIP code</small><span>21061</span></div><label class="wcpay-save"><input type="checkbox" checked> Save card to my account for faster checkout</label></div><label class="pm"><input type="radio" name="pm"><span><b>Apple Pay / Google Pay</b><small>Shown on supported devices</small></span></label><p class="note wcpay-note">🔒 Secured by WooPayments (Stripe). Test card only. Your card is authorized now and charged after we confirm stock.</p></div></div>
  <div class="panel"><h2>Order summary</h2>${c.map(l=>`<div class="row" style="display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:4px 0"><span>${l.qty} × ${esc(l.name)}</span><span>${money(l.price*l.qty)}</span></div>`).join('')}${couponBox(code,t)}${summaryBox(t,code)}<button class="btn wide gold" id="place" style="margin-top:12px" ${blocked?'disabled':''}>Place test order</button>${timeline(vCheckout.e)}</div></div></div>`}
 function bindCheckout(){app.querySelectorAll('[name=sh]').forEach(r=>r.onchange=()=>{vCheckout.s.ship=r.value;route()});const ss=$('#stsel');if(ss)ss.onchange=()=>{vCheckout.s.state=ss.value;route()};bindCoupon(route);
@@ -342,7 +430,7 @@ function vAccount(sec){let o;try{o=JSON.parse(MEM.getItem('ts-last-order'))}catc
   orders:ord,addresses:`<div class="acc-2"><div><h3>Billing address</h3><p>Test Customer<br>100 Test Street<br>Glen Burnie, MD 21061<br>(410) 555-0123</p><a href="#/account/addresses">Edit</a></div><div><h3>Shipping address</h3><p>Same as billing</p><a href="#/account/addresses">Edit</a></div></div>`,
   payment:`<p>Visa ending 4242 · expires 12/29 <span class="note">(default)</span></p><p class="note">Cards are stored by WooPayments, never on our server.</p>`,
   details:`<div class="form"><div><label>First name</label><input value="Test"></div><div><label>Last name</label><input value="Customer"></div><div><label>Email</label><input value="test@example.com"></div><div><label>Phone</label><input value="(410) 555-0123"></div></div><button class="btn" style="margin-top:10px" onclick="this.textContent='Saved (preview)'">Save changes</button>`,
-  discounts:`<p>New customer: <b>WELCOME5</b> · 5% off first order (max $50).</p><p>Military, teachers &amp; first responders: 10% off (min purchase $500, max $100). Verify once at the cart.</p>`}[sec]||'';
+  discounts:`<p>New customer: <b>WELCOME5</b> · 5% off first order (max $50).</p><p>Veterans, active-duty and retired military, first responders (firefighters, police and EMS), nurses, teachers and seniors: 10% off (min purchase $500, max $100). Verify once at the cart.</p>`}[sec]||'';
  return `<div class="st-wrap"><h1 class="st-h1">My account</h1><div class="acc"><nav class="acc-nav">${M.map(([k,l])=>`<a class="${k===sec?'on':''}" href="#/account/${k}">${l}</a>`).join('')}<a href="#/account">Log out</a></nav><div class="panel acc-body"><h2>${M.find(m=>m[0]===sec)[1]}</h2>${body}</div></div><p class="note" style="margin-top:10px">Preview: the live store uses the standard WooCommerce account with sign-in and real order history.</p></div>`}
 
 function route(){

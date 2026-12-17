@@ -6,7 +6,7 @@ window.TS_POLICIES=[
 <h3>What we collect and why</h3>
 <p>When you contact us, create an account, or place an order, we use the information you provide to respond, process your order, arrange delivery, and help with returns or warranty requests. That can include your contact and shipping details, order history, and messages. We use limited technical information to run and protect the store. See our <a href="#/cookies">Cookie Notice</a>.</p>
 <h3>Who we share it with</h3>
-<p>We share necessary information with the providers that operate the store or fulfill your order, such as our website host, payment processor, shipping carriers, and suppliers that ship directly to you. If you request a military, teacher or first-responder discount, our verification provider confirms your eligibility; we receive the result, not your documents. We may also disclose information when legally required.</p>
+<p>We share necessary information with the providers that operate the store or fulfill your order, such as our website host, payment processor, shipping carriers, and suppliers that ship directly to you. If you request a Special Thanks discount, our verification provider confirms your eligibility; we receive the result, not your documents. We may also disclose information when legally required.</p>
 <h3>How long we keep it</h3>
 <p>We keep records as needed for order support, accounting, security, and legal obligations.</p>
 <h3>Your requests</h3>
@@ -64,7 +64,7 @@ window.TS_POLICIES=[
 <h3>New customer: 5% off</h3>
 <p>5% off your first order, up to $50. One use per customer, tied to your account and email address.</p>
 <h3>Special thanks: 10% off</h3>
-<p>10% off for verified military members and veterans, teachers and first responders. Minimum purchase $500 in eligible items; maximum discount $100. Eligibility is confirmed through our verification provider before your card is charged.</p>
+<p>10% off for verified veterans, active-duty and retired military, first responders (firefighters, police and EMS), nurses, teachers and seniors. Minimum purchase $500 in eligible items; maximum discount $100. Eligibility is confirmed through our verification provider before your card is charged.</p>
 <p>We may end or change a promotion at any time; changes don’t affect orders already placed.</p>`},
 {id:'accessibility',t:'Accessibility Statement',h:`
 <p>We want everyone to be able to shop and learn about plug-in solar on our site, including people who use assistive technology.</p>

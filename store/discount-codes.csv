@@ -4,4 +4,6 @@ SUNNY5,percent,5,50,0,New customers (flyer QR),coupon-eligible items,yes,Grand-o
 MIL-TEST10,percent,10,100,500,Verified military,coupon-eligible items,yes,Sample of a verified code (VerifyPass issues unique MIL- codes)
 TEA-TEST10,percent,10,100,500,Verified teachers,coupon-eligible items,yes,Sample verified teacher code
 FIR-TEST10,percent,10,100,500,Verified first responders,coupon-eligible items,yes,Sample verified first-responder code
+NUR-TEST10,percent,10,100,500,Verified nurses,coupon-eligible items,yes,Demo only
+SEN-TEST10,percent,10,100,500,Verified seniors,coupon-eligible items,yes,Demo only
 OLDPROMO,percent,15,100,0,Expired test code,coupon-eligible items,no,Shows how an inactive code is refused

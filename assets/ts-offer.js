@@ -1,16 +1,17 @@
 /* Transcendent Solar discount prompts (TEST).
-   1) 5% new-customer welcome popup: when the DIY / Plug-In Solar 101 section scrolls into view (pages without it: 35% scroll), once per visit; "Maybe later" hides it for 7 days.
-   2) 10% Special Thanks slide-in: when the visitor reaches the bottom of the page, once per visit.
+   1) New customer offer once per homepage load after the first product collection.
+   2) Special Thanks once at the bottom of the homepage.
    One discount per order. Config: window.TS_OFFER = {account, cart, mode:'wp'|'demo'} */
 (function () {
   if (window.__tsOffer) return; window.__tsOffer = 1;
   var C = window.TS_OFFER || {}, W = window.TSW || {};
   var ACCOUNT = C.account || W.account || '', CART = C.cart || W.cart || 'store.html#/cart';
   var DEMO = C.mode ? C.mode === 'demo' : !ACCOUNT;
-  var LS = window.localStorage, SS = window.sessionStorage;
+  var seen = Object.create(null), SS = {getItem:k=>seen[k],setItem:(k,v)=>seen[k]=v,removeItem:k=>delete seen[k]};
+  var LS = SS;
+  try { LS = window.localStorage; } catch (_) {}
   function get(s, k) { try { return s.getItem(k); } catch (e) { return null; } }
   function set(s, k, v) { try { s.setItem(k, v); } catch (e) {} }
-  var now = Date.now(), WEEK = 7 * 864e5;
   if (/[?&]offer=reset/.test(location.search)) { ['tsoW', 'tsoT', 'tsoDone'].forEach(function (k) { try { LS.removeItem(k); SS.removeItem(k); } catch (e) {} }); }
   var css = '\
 .tso-bg{position:fixed;inset:0;z-index:100000;background:rgba(6,18,36,.55);backdrop-filter:blur(3px);display:grid;place-items:center;padding:18px;opacity:0;transition:opacity .25s}\
@@ -56,9 +57,9 @@
 @media(prefers-reduced-motion:reduce){.tso-bg,.tso,.tst{transition:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
-  var FINE = 'Up to $50 off. One discount per order. Military, veterans, teachers and first responders: see the 10% Special Thanks offer instead. Test store, no real payments.';
+  var FINE = 'Up to $50 off. One discount per order. Veterans, active-duty and retired military, first responders (firefighters, police and EMS), nurses, teachers and seniors: see the 10% Special Thanks offer instead. Test store, no real payments.';
   function welcome() {
-    if (get(SS, 'tsoW') || get(LS, 'tsoDone') || +get(LS, 'tsoLater') > now || document.querySelector('.tso-bg') || /#\/(cart|checkout)/.test(location.hash) || /\/(cart|checkout|my-account)\b/.test(location.pathname)) return;
+    if (get(SS, 'tsoW') || get(LS, 'tsoDone') || document.querySelector('.tso-bg') || /#\/(cart|checkout)/.test(location.hash) || /\/(cart|checkout|my-account)\b/.test(location.pathname)) return;
     set(SS, 'tsoW', '1');
     var bg = document.createElement('div'); bg.className = 'tso-bg';
     var cta = DEMO
@@ -70,7 +71,7 @@
       + cta + (DEMO ? '<div class="tso-row" style="margin-top:8px"><button type="button" class="tso-no" style="flex:1">Maybe later</button></div>' : '')
       + '<p class="tso-fine">' + FINE + '</p></div></div>';
     document.body.appendChild(bg); requestAnimationFrame(function () { bg.classList.add('on'); });
-    function close(later) { if (later) set(LS, 'tsoLater', String(now + WEEK)); bg.classList.remove('on'); setTimeout(function () { bg.remove(); }, 250); }
+    function close() { bg.classList.remove('on'); setTimeout(function () { bg.remove(); }, 250); }
     bg.addEventListener('click', function (e) { if (e.target === bg || e.target.closest('.tso-x')) close(true); if (e.target.closest('.tso-no')) close(true); });
     document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { close(true); document.removeEventListener('keydown', k); } });
     var f = bg.querySelector('.tso-f');
@@ -86,16 +87,33 @@
     if (get(SS, 'tsoT') || document.querySelector('.tst') || document.querySelector('.tso-bg') || /#\/(cart|checkout)/.test(location.hash) || /\/(cart|checkout)\b/.test(location.pathname)) return;
     set(SS, 'tsoT', '1');
     var t = document.createElement('div'); t.className = 'tst'; t.setAttribute('role', 'region'); t.setAttribute('aria-label', 'Special Thanks discount');
-    t.innerHTML = '<div class="tst-b">10%</div><div class="tst-t"><strong>Special Thanks: 10% off for those who serve</strong><span>Military, veterans, teachers and first responders save 10% on orders of $500+ (up to $100). Verify once in your cart.</span></div><a class="tst-go" href="' + CART + '">Unlock in cart</a><button type="button" class="tst-x" aria-label="Dismiss">×</button>';
+    t.innerHTML = '<div class="tst-b">10%</div><div class="tst-t"><strong>Special Thanks: 10% off</strong><span>Veterans, active-duty and retired military, first responders (firefighters, police and EMS), nurses, teachers and seniors. $500 minimum · $100 maximum discount · one code per order. Verify in cart.</span></div><a class="tst-go" href="' + CART + '">Unlock in cart</a><button type="button" class="tst-x" aria-label="Dismiss">×</button>';
     document.body.appendChild(t); requestAnimationFrame(function () { t.classList.add('on'); });
     t.querySelector('.tst-x').onclick = function () { t.classList.remove('on'); setTimeout(function () { t.remove(); }, 350); };
   }
+  var prevY=scrollY, armed=false;
+  function home(){return (!location.hash || location.hash==='#/' || location.hash==='#') && document.querySelector('main .tsk-sec')}
+  function resetView(){
+    armed=false;prevY=scrollY;
+    document.querySelectorAll('.tst,.tso-bg').forEach(el=>el.remove());
+  }
+  addEventListener('pagehide',resetView);
+  addEventListener('pageshow',resetView);
+  addEventListener('hashchange',resetView);
+  function arm(){armed=true}
+  ['wheel','touchmove','pointerdown'].forEach(k=>addEventListener(k,arm,{passive:true}));
+  addEventListener('keydown',e=>{if(['ArrowDown','PageDown','End',' '].includes(e.key))arm()});
   function onScroll() {
     var h = document.documentElement, max = h.scrollHeight - innerHeight, y = scrollY;
-    var lb = document.querySelector('.learn-band');
-    if (lb) { if (lb.getBoundingClientRect().top < innerHeight * 0.6) welcome(); }
-    else if (max > 0 && y / max > 0.35) welcome();
-    if (max > 0 && y > max - 700) thanks();
+    var down=y>prevY;prevY=y;
+    var products=home();
+    if(!armed || !down || !products || max<=0 || y<1)return;
+    if(max-y<=80){
+      if(!document.querySelector('.tso-bg'))thanks();
+      return;
+    }
+    var edge=products.getBoundingClientRect().bottom;
+    if(edge<=innerHeight-24 && edge>=0 && !get(SS,'tsoT'))welcome();
   }
   addEventListener('scroll', onScroll, { passive: true });
 })();

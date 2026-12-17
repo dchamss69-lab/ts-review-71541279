@@ -59,6 +59,12 @@ h1.st-h1{font-size:clamp(1.6rem,2.4vw,2.1rem);margin:0 0 6px;line-height:1.15}
 [data-theme=dark] .buy .bigprice{color:var(--gold)}
 .buy .note{font-size:12.5px;color:var(--muted);line-height:1.45}
 .opt{margin:14px 0}
+.kit-price-panel{background:#eaf4ff;border:1px solid #c7dff4;border-radius:22px;padding:16px 18px;margin:-5px -5px 20px}
+.kit-price-panel h1{margin-top:9px}
+.kit-price-panel .note{margin-top:5px}
+[data-theme="dark"] .kit-price-panel{background:#152e49;border-color:#325575}
+[data-theme="dark"] .kit-price-panel .save{color:#90deb1}
+@media(max-width:480px){.kit-price-panel{padding:14px;margin:-6px -6px 16px;border-radius:18px}}
 .opt label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
 .opt select{width:100%;font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
 .opt .hint{font-size:12px;color:var(--muted);margin-top:4px}
